@@ -75,6 +75,14 @@ Edit the development template in `src/index.html`. The build writes identical co
 
 Run browser tests after building with `npx playwright install chromium` followed by `npm run test:browser`. Alternatively set CHROMIUM_PATH to an existing compatible headless Chromium executable with local file access. Tests use a temporary local server on port 4180 and exercise both standalone files offline.
 
+## GitHub Pages
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Branch publishing runs separately and can publish untested files.
+
+Every push to `main` runs [Build, test and deploy Pages](.github/workflows/pages.yml). It installs the locked dependencies with Node.js 24, builds the app, runs unit and Chromium tests, and checks that the production HTML matches the offline download. The browser tests load `dist/index.html` under `/regex-theatre/` with external requests blocked and verify the fonts, styles and live matches.
+
+Only a successful build can deploy. The Pages artifact contains just the tested `index.html`. To retry manually, select the workflow in **Actions** and choose **Run workflow** on `main`.
+
 ## Release attachments
 
 Run `npm run build` and commit `regex-theatre.html` with the source before tagging a release. When you publish a release on GitHub, **Attach standalone HTML** uploads the file from that exact tag and verifies the downloaded copy byte for byte.

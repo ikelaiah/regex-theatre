@@ -320,7 +320,7 @@ test("GitHub Pages entry loads fonts, styles and matching under the repository p
     if (!target.startsWith("http")) return route.continue();
     requests.push(target);
     return target === url
-      ? route.fulfill({ path: "index.html", contentType: "text/html" })
+      ? route.fulfill({ path: "dist/index.html", contentType: "text/html" })
       : route.abort();
   });
   await page.goto(url);

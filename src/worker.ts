@@ -1,3 +1,4 @@
+import { railroad } from "./rail-model";
 import { diagnose } from "./diagnose";
 import { evaluate } from "./engine";
 import { simulate } from "./trace";
@@ -20,7 +21,11 @@ onmessage = ({ data: { pattern, flags, text, native, mode, selection } }) => {
         flags,
         text,
         mode === "edit"
-          ? (tree) => postMessage({ findings: inspect(tree, flags) })
+          ? (tree) =>
+              postMessage({
+                findings: inspect(tree, flags),
+                diagram: railroad(tree),
+              })
           : undefined,
       );
       postMessage(result);

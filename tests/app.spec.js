@@ -63,6 +63,17 @@ test("download opens offline without user data", async ({
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(375);
+    await page.click("#railToggle");
+    await expect(page.locator("#tracks .repeat").first()).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(375);
+    await page.click("#follow");
+    await expect(page.locator("#railHint")).toContainText("Try");
+    await page.click("#railNext");
+    await expect(page.locator("#tracks .now").first()).toBeVisible();
+    await page.click("#railToggle");
+    await page.click("#matchesTab");
     await page.fill("#subject", "no address");
     await expect(page.locator(".reason")).toContainText('Expected "@"');
     await page.fill("#subject", "hello@demo.org bad");
@@ -254,4 +265,47 @@ test("explains the best failure, alternate branches and a selected start in cont
   );
   await page.getByText("View Performance", { exact: true }).click();
   await expect(page.locator("#performance")).toBeVisible();
+});
+
+test("railroad navigation, folding, zoom and trace backtracking", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await context.setOffline(true);
+  await page.click("#railToggle");
+  await page.fill("#subject", "dogs");
+  await page.fill("#pattern", "(cat|dog)s?");
+  const group = page.locator("[data-fold]");
+  await expect(group).toHaveCount(1);
+  await page.locator('[data-token="1-2"]').press("Enter");
+  expect(
+    await page
+      .locator("#pattern")
+      .evaluate((el) => [el.selectionStart, el.selectionEnd]),
+  ).toEqual([1, 2]);
+  await group.click();
+  await expect(page.locator(".junction")).toHaveCount(0);
+  await page.locator('#tokens [title="Select d in the expression"]').click();
+  await expect(page.locator('[data-token="5-6"]')).toHaveClass(/picked/);
+  await page.click("#zoomIn");
+  await expect(page.locator("#fit")).toHaveText("115%");
+  await page.click("#large");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#large")).toHaveAttribute("aria-pressed", "false");
+  await page.click("#follow");
+  await expect(page.locator("#jump")).toBeEnabled();
+  await page.click("#jump");
+  await expect(page.locator(".junction.now")).toBeVisible();
+  await expect(page.locator(".wire.now")).toHaveCount(2);
+  await page.fill("#subject", "aaab");
+  await page.fill("#pattern", "a+ab");
+  await expect(page.locator(".repeat")).toContainText("1 or more");
+  await page.click("#jump");
+  await expect(page.locator("#railHint")).toContainText("Backtrack");
+  await expect(page.locator(".repeat.now")).toBeVisible();
+  await expect(page.locator(".wire.now")).toHaveCount(1);
+  await page.fill("#pattern", "[");
+  await expect(page.locator("#railHint")).toContainText("Correct");
+  await expect(page.locator("#tracks svg")).toHaveCount(0);
 });

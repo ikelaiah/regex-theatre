@@ -1236,3 +1236,221 @@ select:focus-visible,
     font-size: 12px;
   }
 }
+
+.rail {
+  margin-bottom: 22px;
+  min-width: 0;
+}
+.railHead,
+.railFooter,
+#railTools,
+#railControls {
+  display: flex;
+  align-items: center;
+}
+.railHead,
+.railFooter {
+  padding: 8px 16px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#railToggle {
+  font-size: 15px;
+  font-weight: 640;
+  color: var(--ink);
+  gap: 10px;
+  letter-spacing: -0.02em;
+}
+#railToggle svg:first-child {
+  color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+#railToggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+#railTools {
+  margin-left: auto;
+  gap: 3px;
+}
+#railTools [aria-pressed="true"] {
+  background: var(--blush);
+  color: var(--accent);
+}
+#railTools [aria-pressed="true"]:after {
+  content: none;
+}
+#fit {
+  font: 13px var(--mono);
+}
+#tracks {
+  overflow: auto;
+  max-height: 46vh;
+  overscroll-behavior: contain;
+  cursor: grab;
+  user-select: none;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--muted) 17%, transparent) 1px,
+        transparent 1px
+      )
+      0 0/18px 18px,
+    var(--soft);
+  border-block: 1px solid var(--line);
+}
+#tracks:active {
+  cursor: grabbing;
+}
+#tracks svg {
+  display: block;
+  margin: 8px auto;
+  overflow: visible;
+}
+#tracks text {
+  fill: currentColor;
+  font: 13px var(--mono);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+#tracks .caption {
+  font: 11px Inter;
+  fill: var(--muted);
+}
+.wire {
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.terminal {
+  fill: var(--ink);
+}
+.enclosure {
+  fill: var(--white);
+  stroke: color-mix(in srgb, var(--violet) 45%, var(--line));
+  stroke-width: 1.3;
+}
+.enclosure.assertion {
+  stroke: var(--teal);
+  stroke-dasharray: 5 4;
+}
+.stop {
+  cursor: pointer;
+  outline: none;
+}
+.stop rect {
+  fill: color-mix(in srgb, currentColor 7%, var(--white));
+  stroke: color-mix(in srgb, currentColor 35%, var(--line));
+}
+.stop.group,
+.stop.junction {
+  color: var(--violet);
+}
+.stop.repeat {
+  color: var(--orange);
+}
+.stop.set {
+  color: var(--blue);
+}
+.stop.anchor,
+.stop.ref {
+  color: var(--teal);
+}
+.stop.literal {
+  color: var(--ink);
+}
+.stop.fold {
+  color: var(--muted);
+}
+.stop.visited rect {
+  stroke: var(--teal);
+  stroke-width: 2;
+}
+.stop:hover rect,
+.stop.picked rect,
+.stop:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.stop.now rect,
+.terminal.now {
+  stroke: var(--route);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--route) 16%, var(--white));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stop.now rect {
+    animation: track-focus 0.24s ease-out;
+  }
+  @keyframes track-focus {
+    from {
+      stroke-width: 5;
+    }
+  }
+}
+.railFooter {
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+#railHint {
+  flex: 1;
+  min-width: 145px;
+  overflow-wrap: anywhere;
+}
+#railPlay {
+  color: var(--accent);
+  background: var(--blush);
+  min-width: 54px;
+  justify-content: center;
+}
+.rail.large {
+  position: fixed;
+  inset: 4vh 3vw;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 100vmax #14131a80;
+  margin: 0;
+}
+.large #railBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.large #tracks {
+  flex: 1;
+  max-height: none;
+  display: grid;
+  align-items: center;
+}
+.wire.now {
+  stroke: var(--route);
+  stroke-width: 3;
+}
+@media (max-width: 650px) {
+  .rail {
+    margin-bottom: 16px;
+  }
+  .railHead,
+  .railFooter {
+    padding: 7px;
+    gap: 5px;
+  }
+  #railTools {
+    margin: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .railFooter {
+    padding: 10px 14px;
+  }
+  #railControls {
+    width: 100%;
+    justify-content: center;
+  }
+}

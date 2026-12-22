@@ -1,0 +1,51 @@
+name: Attach standalone HTML
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example, v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: standalone-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Fetch the committed HTML and verify the release attachment
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=regex-theatre.html
+          release=$(gh release view --json isDraft,assets -- "$TAG")
+          if [[ $(jq -r '.isDraft' <<< "$release") != false ]]; then
+            echo "Publish the release before attaching the standalone file."
+            exit 1
+          fi
+
+          # Read only the tagged file. No code from the tag runs with write access.
+          gh api --method GET "repos/{owner}/{repo}/contents/$file" \
+            -f ref="refs/tags/$TAG" -H 'Accept: application/vnd.github.raw+json' > "$file"
+          test -s "$file"
+
+          if ! jq -e --arg name "$file" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+            gh release upload -- "$TAG" "$file"
+          fi
+
+          # Leave existing assets untouched and fail if the bytes differ.
+          gh release download --pattern "$file" --dir verified -- "$TAG"
+          cmp "$file" "verified/$file"
+          sha256sum "$file"

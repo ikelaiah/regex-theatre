@@ -74,3 +74,9 @@ npm run preview -- --host 127.0.0.1
 The build produces identical dist/index.html and regex-theatre.html files. Keep the latter with source changes. Use the production build for offline and privacy checks.
 
 Run browser tests after building with `npx playwright install chromium` followed by `npm run test:browser`. Alternatively set CHROMIUM_PATH to an existing compatible headless Chromium executable with local file access. Tests use a temporary local server on port 4180 and exercise both standalone files offline.
+
+## Release attachments
+
+Run `npm run build` and commit `regex-theatre.html` with the source before tagging a release. When you publish a release on GitHub, **Attach standalone HTML** uploads the file from that exact tag and verifies the downloaded copy byte for byte.
+
+For an existing release, open **Actions → Attach standalone HTML → Run workflow**, select `main` and enter the release tag, such as `v1.0.0`. Reruns verify existing files without overwriting them. If another workflow publishes with GitHub’s built-in `GITHUB_TOKEN`, dispatch this workflow explicitly because GitHub suppresses the resulting release event.

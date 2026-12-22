@@ -1,6 +1,12 @@
+import { createWorkspace } from "./workspace";
+import "./workspace.css";
 import { createPlayer } from "./player";
 import {
   createIcons,
+  Replace,
+  ListChecks,
+  GitCompare,
+  Upload,
   ShieldCheck,
   Download,
   Sun,
@@ -42,6 +48,10 @@ function element(tag: string, text = "", cls = "") {
 function icons() {
   createIcons({
     icons: {
+      Replace,
+      ListChecks,
+      GitCompare,
+      Upload,
       ShieldCheck,
       Download,
       Sun,
@@ -296,7 +306,9 @@ $("#expand").onclick = () => {
 };
 let cancelMatch: (() => void) | undefined, delay: number;
 const player = createPlayer();
+const workspace = createWorkspace(pattern, subject, () => active, load, info);
 function update() {
+  workspace.refresh();
   player.diagram.reset();
   player.inspector.reset(active);
   player.reset(
@@ -411,7 +423,7 @@ $("dialog button").onclick = () => dialog.close();
 $("#privacy").onclick = () =>
   info(
     "Local only",
-    "Matching happens in this browser. Regex Theatre never sends or saves your pattern or test string. Download offline saves a clean copy of the app.\n\nThe browser, extensions and clipboard are outside the app’s control. Clear sensitive inputs before leaving.",
+    "Matching happens in this browser. Regex Theatre never sends or automatically saves your inputs. Export JSON writes the pattern, flags and test cases to a file you choose to download. Download offline saves a clean copy of the app.\n\nThe browser, extensions and clipboard are outside the app’s control. Clear sensitive inputs before leaving.",
   );
 $("#reference").onclick = () => {
   info(

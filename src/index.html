@@ -193,6 +193,106 @@
           </div>
         </div>
       </section>
+      <div id="modes" role="group" aria-label="Workspace">
+        <button data-mode="investigate" aria-pressed="true">
+          <i data-lucide="scan-search"></i>Investigate
+        </button>
+        <button data-mode="replace" aria-pressed="false">
+          <i data-lucide="replace"></i>Replace
+        </button>
+        <button data-mode="suite" aria-pressed="false">
+          <i data-lucide="list-checks"></i>Test Suite
+        </button>
+        <button
+          id="compareToggle"
+          aria-expanded="false"
+          aria-controls="comparison"
+        >
+          <i data-lucide="git-compare"></i>Compare
+        </button>
+      </div>
+      <section id="comparison" class="work" hidden>
+        <div class="workHead">
+          <h2>Compare patterns</h2>
+          <button id="compareSample">Try a date example</button
+          ><button id="closeCompare" aria-label="Close comparison">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="workPad">
+          <div class="pair">
+            <label>Pattern A · editor above<code id="patternA"></code></label
+            ><label
+              >Pattern B<input
+                id="patternB"
+                maxlength="4096"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Enter a second pattern" /></label
+            ><label
+              >Flags B<input
+                id="flagsB"
+                maxlength="8"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="None"
+            /></label>
+          </div>
+          <label id="compareSubjectLabel"
+            >Test string for metrics<textarea
+              id="compareSubject"
+              rows="2"
+              maxlength="100000"
+              autocomplete="off"
+              spellcheck="false"
+            ></textarea>
+          </label>
+          <div id="comparisonCases" hidden></div>
+          <div id="comparisonReport" role="status"></div>
+          <div class="workLine">
+            <span
+              >Metrics use the test string. Steps and backtracks are
+              simulated.</span
+            ><button class="outline" id="swapPatterns">Swap A and B</button>
+          </div>
+        </div>
+      </section>
+      <section class="work" id="suite" hidden>
+        <div class="workHead">
+          <h2>Test Suite</h2>
+          <button id="importSuite">
+            <i data-lucide="upload"></i>Import JSON</button
+          ><input
+            type="file"
+            id="suiteFile"
+            accept=".json,application/json"
+            hidden
+          /><button id="exportSuite">
+            <i data-lucide="download"></i>Export JSON
+          </button>
+        </div>
+        <div class="workPad">
+          <div class="workLine">
+            <strong id="suiteStatus" role="status"></strong
+            ><button id="suiteSample">Try an order ID example</button>
+          </div>
+          <div class="fine">
+            Cases rerun as you type. Text and capture expectations check the
+            first match. Use <code>g</code> to count all matches.
+          </div>
+          <div id="fileMessage" role="alert"></div>
+          <div id="cases"></div>
+          <div class="workLine">
+            <button class="primary" id="addCase">
+              <i data-lucide="plus"></i>Add case</button
+            ><button id="fromSubject">Add current test string</button>
+          </div>
+          <p class="fine">
+            Export JSON saves your pattern, flags and cases to a local file.
+            Closing this page clears the suite.
+          </p>
+        </div>
+      </section>
       <div class="columns">
         <div class="left">
           <section>
@@ -233,7 +333,34 @@
               </div>
             </div>
           </section>
-          <section>
+          <section class="work" id="replacePanel" hidden>
+            <div class="workHead">
+              <h2><label for="template">Replacement</label></h2>
+              <button id="replaceSample">Try a name swap</button>
+            </div>
+            <div class="workPad">
+              <textarea
+                spellcheck="false"
+                rows="2"
+                id="template"
+                maxlength="4096"
+                autocomplete="off"
+                placeholder="Leave empty to delete matches"
+              ></textarea>
+              <div class="workLine">
+                <span id="replaceStatus" role="status"></span
+                ><button id="copyResult" class="outline" disabled>
+                  <i data-lucide="copy"></i>Copy output
+                </button>
+              </div>
+              <pre
+                id="output"
+                aria-label="Replacement output"
+                tabindex="0"
+              ></pre>
+            </div>
+          </section>
+          <section id="investigation">
             <div class="heading tabs">
               <div role="tablist" aria-label="Analysis">
                 <button
@@ -340,6 +467,18 @@
             </div>
           </section>
         </div>
+        <section class="work" id="guidePanel" hidden>
+          <div class="workHead"><h2>Replacement syntax</h2></div>
+          <div class="workPad">
+            <div class="fine">Select a token to insert it at the cursor.</div>
+            <div id="substitutions"></div>
+            <p class="fine">
+              Use the global flag <code>g</code> to replace every match. Type a
+              line break for a new line. JavaScript treats backslashes literally
+              in replacement strings.
+            </p>
+          </div>
+        </section>
         <section class="breakdown">
           <div class="heading">
             <h2>Pattern breakdown</h2>

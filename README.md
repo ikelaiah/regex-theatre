@@ -4,6 +4,34 @@ Open [regex-theatre.html](regex-theatre.html) in a modern browser with JavaScrip
 
 Enter a JavaScript pattern without delimiters. Use the flags dropdown to change matching behavior. Select a row in **Pattern breakdown** to select the corresponding source. Expand matches to inspect numbered or named captures. Positions are zero-based UTF-16 offsets with an exclusive end. The app uses the indices flag internally for every run. Examples replace both editors. The email and date patterns illustrate syntax and do not validate addresses or calendar dates.
 
+## Replace
+
+Choose **Replace → Try a name swap**. The test string highlights each original match. The output highlights the replacement text. Edit the replacement, insert a token at the cursor, or clear the field to delete matches. Enable `g` to replace all occurrences. **Copy output** copies plain text.
+
+Substitutions follow JavaScript string replacement rules. For example, `$&` inserts the full match, `$1` inserts capture 1, `$<first>` inserts the named capture and `$$` inserts a dollar sign. Line breaks are literal. The app never evaluates a replacement as code. It checks the expansion size before verifying the preview against native `String.replace`. The replacement accepts up to 4,096 UTF-16 code units. The preview stops at 250,000 output units or the match collection limit.
+
+## Test Suite
+
+Try **Test Suite → Try an order ID example**. The last case intentionally fails. Choose **Investigate** on that row to see why, or **Trace** to follow the attempt. Return to Test Suite and change `{4}` to `{4,5}` in the expression. All six cases should pass.
+
+| Expectation | What passes |
+| --- | --- |
+| Match | At least one match anywhere in the input |
+| No match | No match in the input |
+| First match | The first matched substring equals the expected text exactly |
+| Match count | The number of matches equals the expected whole number. Use `g` to search for more than one. |
+| Capture | The first match has the specified numbered or named group with the exact expected text. An unmatched group differs from an empty string. |
+
+Use **Add case** or **Add current test string** to build a suite. Each case has its own input. Edits rerun the suite using the shared pattern and flags. A case with incomplete counts does not pass. A worker timeout stops the batch. Suites support up to 100 cases with 10,000 UTF-16 units each for input and expected text.
+
+**Export JSON** explicitly downloads a local file containing pattern A, its flags and the cases. **Import JSON** accepts version 1 suite files up to 2 MB and validates them before replacing the suite. The app never automatically saves edits. Keep exported files private if the inputs are sensitive.
+
+## Compare
+
+Choose **Compare** in Investigate or Test Suite, or **Compare with another expression** in Performance. The shared editor is pattern A. Enter pattern B and its flags separately. **Try a date example** shows how changing the separator changes match positions and captures. **Swap A and B** makes the second pattern available for investigation.
+
+The test string drives the match, capture and simulated step metrics. Up to 50 differences are listed with zero-based, end-exclusive offsets. In Test Suite, both patterns also run against all cases. Case pass totals describe the suite separately from the single test string. Agreement on sampled inputs does not establish equivalence.
+
 ## Interactive railroad diagrams
 
 Choose **Examples → Optional plural** and open **Railroad diagram** below the expression. Read `(cat|dog)s?` from Start to End. The tracks split for `cat` and `dog`, then rejoin before `s`. The upper track skips the optional letter. Loops show repetition counts. Dashed frames mark lookarounds, which check surrounding text without advancing the outer cursor.
@@ -50,7 +78,7 @@ Some findings offer **Compare patterns**. This runs a suggested alternative on t
 
 ## Privacy and limits
 
-The production file makes no external requests and writes no application storage. Download offline saves a clean copy. Copy expression writes to the system clipboard on request. Browser features, extensions, clipboard history and device backups have their own privacy settings. Use a trusted offline browser for sensitive text.
+The production file makes no external requests and writes no application storage. Download offline saves a clean copy. Copy expression and Copy output write to the system clipboard on request. Export JSON saves only the suite data described above. Browser features, extensions, clipboard history and device backups have their own privacy settings. Use a trusted offline browser for sensitive text.
 
 Each worker has up to 5 seconds to start before it receives any input. The 750 ms execution limit starts when the browser sends the request to the ready worker. This applies separately to matching, diagnosis, tracing and each Performance Inspector operation. This helps with catastrophic backtracking but cannot guarantee a strict memory limit. Inputs accept up to 4,096 pattern and 100,000 subject UTF-16 code units. Output is capped at 500 matches or 10,000 ranges. Long captures are truncated for display. Syntax support depends on the browser and regexpp.
 

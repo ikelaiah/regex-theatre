@@ -29,7 +29,7 @@ test("web editor, local processing, controls and timeout", async ({
   await page.locator("#pattern").fill("a+");
   await expect(page.locator("mark")).toHaveCount(1);
   await page.locator("#clear").click();
-  await expect(page.locator("textarea")).toHaveValue("");
+  await expect(page.locator("#subject")).toHaveValue("");
   await page.locator("#theme").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(

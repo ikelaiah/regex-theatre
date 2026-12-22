@@ -296,7 +296,7 @@ strong,
   height: 100%;
 }
 #pattern,
-textarea,
+#subject,
 #syntax,
 #highlights,
 #lines {
@@ -312,7 +312,7 @@ textarea,
   tab-size: 4;
 }
 #pattern,
-textarea,
+#subject,
 #syntax,
 #highlights {
   position: absolute;
@@ -321,7 +321,7 @@ textarea,
   height: 100%;
 }
 #pattern,
-textarea {
+#subject {
   z-index: 1;
   caret-color: var(--ink);
   color: transparent;
@@ -332,7 +332,7 @@ textarea {
   line-height: 58px;
 }
 input::placeholder,
-textarea::placeholder {
+#subject::placeholder {
   color: var(--muted);
 }
 ::selection {
@@ -362,11 +362,11 @@ small {
   overflow: hidden;
 }
 #highlights,
-textarea,
+#subject,
 #lines {
   padding: 15px 18px;
 }
-textarea {
+#subject {
   overflow: auto;
 }
 #lines {
@@ -602,7 +602,7 @@ article {
   }
   #lines,
   #highlights,
-  textarea {
+  #subject {
     padding: 12px 8px;
   }
   .test {
@@ -2015,7 +2015,7 @@ summary code {
   }
   #lines,
   #highlights,
-  textarea {
+  #subject {
     padding-inline: 5px;
   }
 }

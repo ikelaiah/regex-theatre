@@ -228,7 +228,17 @@ export function createInspector(jump: (steps: Step[], index: number) => void) {
       metric.append(el("span", name), el("b", value));
       row.append(metric);
     }
-    measured.replaceChildren(row);
+    measured.replaceChildren(
+      row,
+      action("Compare with another expression", () => {
+        const trigger = document.getElementById("compareToggle")!;
+        if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+        document
+          .getElementById("comparison")!
+          .scrollIntoView({ block: "start" });
+        document.getElementById("patternB")!.focus({ preventScroll: true });
+      }),
+    );
     if (pending) measured.append(el("p", "Counting simulated steps…"));
     if (report.error)
       measured.append(

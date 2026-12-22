@@ -1,0 +1,392 @@
+/* Workspace navigation shares the active expression and flags. */
+main .rail {
+  margin-bottom: 14px;
+}
+#modes,
+.workHead,
+.workLine,
+.caseActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#modes {
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+#modes button {
+  padding: 10px 15px;
+  font-weight: 610;
+  color: var(--ink);
+  font-size: 15px;
+}
+#modes button[aria-pressed="true"],
+#modes #compareToggle[aria-expanded="true"] {
+  background: var(--blush);
+  color: var(--accent);
+}
+#modes [aria-pressed]:after {
+  display: none;
+}
+#modes #compareToggle {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--accent);
+}
+[data-workspace="replace"] :is(#compareToggle, #explain) {
+  display: none;
+}
+.work {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workHead {
+  padding: 14px 20px;
+  min-height: 62px;
+  border-bottom: 1px solid var(--line);
+}
+.workPad {
+  padding: 18px 20px;
+}
+.work button {
+  color: var(--accent);
+  font-weight: 590;
+}
+.work button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+.work .primary {
+  background: var(--accent);
+  color: var(--white);
+  padding: 10px 15px;
+}
+.work .primary:hover {
+  filter: brightness(1.1);
+}
+.workLine {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.workLine,
+.fine,
+.work label {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.work p {
+  margin: 12px 0 0;
+}
+.work label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 560;
+}
+.work h2 label {
+  font: inherit;
+  color: inherit;
+}
+.work :is(input, textarea, select),
+#patternA,
+#output {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--soft);
+  font: 16px/1.55 var(--mono);
+  border: 1px solid color-mix(in srgb, var(--muted) 30%, var(--white));
+  border-radius: 7px;
+  padding: 9px 11px;
+}
+.work textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+.work select {
+  font:
+    500 14px Inter,
+    sans-serif;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.work :is(input, textarea, select):focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: var(--white);
+}
+.work #template {
+  font-size: 18px;
+}
+#replaceStatus {
+  color: var(--teal);
+  font-weight: 610;
+}
+#output {
+  margin: 0;
+  white-space: pre-wrap;
+  min-height: 130px;
+  max-height: 45vh;
+  overflow: auto;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+#output mark {
+  background: color-mix(in srgb, var(--violet) 16%, var(--white));
+  box-shadow: inset 0 -2px var(--violet);
+}
+#output mark:empty {
+  border-left: 2px solid var(--accent);
+}
+#substitutions {
+  margin: 9px 0 18px;
+}
+#substitutions button {
+  width: 100%;
+  padding: 11px 5px;
+  gap: 15px;
+  color: var(--ink);
+  font-weight: 480;
+  text-align: left;
+}
+#substitutions code {
+  min-width: 86px;
+  text-align: center;
+  background: var(--blush);
+  color: var(--accent);
+  padding: 5px;
+  font-size: 16px;
+  border-radius: 5px;
+}
+#suite .workLine:first-child {
+  margin-top: 0;
+}
+#suiteStatus {
+  font-size: 17px;
+  color: var(--teal);
+}
+#fileMessage:not(:empty) {
+  color: var(--accent);
+  margin-top: 10px;
+}
+#cases {
+  margin: 18px 0;
+}
+.caseRow {
+  display: grid;
+  grid-template-columns:
+    minmax(160px, 1.15fr) minmax(168px, 1.55fr) minmax(120px, 1fr)
+    180px;
+  gap: 16px;
+  align-items: start;
+  padding: 17px 0;
+  border-block-start: 1px solid var(--line);
+}
+.caseRow:last-child {
+  border-block-end: 1px solid var(--line);
+}
+.caseActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  align-self: center;
+}
+.caseActions button {
+  font-size: 13px;
+  justify-content: center;
+}
+.caseActions button:nth-child(n + 3) {
+  color: var(--muted);
+}
+.expectFields {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.expectFields label {
+  flex: 1 1 100px;
+}
+.expectFields label:first-child {
+  flex: 0 1 136px;
+}
+.expectFields label:nth-last-child(2):nth-child(2) {
+  flex: 1 1 72px;
+}
+.outcomes {
+  display: grid;
+  align-self: center;
+  font-size: 14px;
+  gap: 5px;
+  min-width: 0;
+}
+.outcomes code {
+  white-space: pre-wrap;
+}
+.outcomes .orange {
+  color: var(--accent);
+}
+#comparison {
+  margin-bottom: 18px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr 110px;
+  gap: 14px;
+  margin-bottom: 14px;
+  align-items: start;
+}
+#patternA {
+  white-space: pre-wrap;
+  max-height: 110px;
+  overflow: auto;
+}
+#comparisonReport {
+  margin: 12px 0;
+  max-height: 45vh;
+  overflow: auto;
+}
+#comparisonReport p:first-child {
+  margin-top: 0;
+  font-weight: 580;
+  color: var(--ink);
+}
+#comparisonReport table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font: 14px/1.45 var(--mono);
+  margin-top: 14px;
+  text-align: left;
+}
+#comparisonReport :is(td, th) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+#comparisonReport th {
+  font:
+    590 14px/1.5 Inter,
+    sans-serif;
+}
+#comparisonReport tr:first-child {
+  background: var(--soft);
+}
+#comparisonReport .diff td {
+  background: var(--blush);
+  color: var(--accent);
+}
+#comparison .workLine {
+  margin-bottom: 0;
+}
+@media (max-width: 1050px) {
+  .caseRow {
+    grid-template-columns: 1fr 1.3fr 1fr;
+  }
+  .caseActions {
+    grid-column: 1/-1;
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  .workHead,
+  .workPad {
+    padding: 13px;
+  }
+  .workHead {
+    gap: 4px;
+  }
+  .workHead button {
+    font-size: 13px;
+  }
+  .caseRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .outcomes {
+    gap: 3px;
+  }
+  .pair {
+    grid-template-columns: 1fr 90px;
+  }
+  .pair label:first-child {
+    grid-column: 1/-1;
+  }
+  #comparisonReport :is(td, th) {
+    font-size: 13px;
+    padding: 5px;
+  }
+  #modes button {
+    font-size: 14px;
+    padding: 9px;
+  }
+  #modes button svg {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  #modes {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  #modes button {
+    padding: 9px 5px;
+    font-size: 13px;
+  }
+  #modes #compareToggle {
+    margin: 0;
+  }
+  #suite h2 {
+    flex-basis: 100%;
+  }
+  #suite .workHead button {
+    padding: 6px 3px;
+  }
+  .caseActions {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .caseActions button {
+    padding-inline: 2px;
+  }
+  #replacePanel .workHead h2 label {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  #modes button {
+    font-size: 12px;
+    padding: 9px 3px;
+  }
+  .caseActions button {
+    font-size: 12px;
+  }
+}
+#comparisonCases {
+  margin-top: 14px;
+  font-weight: 620;
+  color: var(--teal);
+  line-height: 1.6;
+}
+#performance .stats + button {
+  margin-top: 14px;
+  color: var(--accent);
+}
+@media (max-width: 420px) {
+  #comparison .workHead h2 {
+    flex: 1 0 65%;
+  }
+  #comparison .workHead #closeCompare {
+    order: 1;
+  }
+  #compareSample {
+    order: 2;
+  }
+}

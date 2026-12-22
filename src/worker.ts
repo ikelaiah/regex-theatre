@@ -1,11 +1,20 @@
+import { replaceText, runSuite, compareInput } from "./workbench";
 import { railroad } from "./rail-model";
 import { diagnose } from "./diagnose";
 import { evaluate } from "./engine";
 import { simulate } from "./trace";
 import { inspect, summarize } from "./analysis";
-onmessage = ({ data: { pattern, flags, text, native, mode, selection } }) => {
+onmessage = ({
+  data: { pattern, flags, text, native, mode, selection, cases, template },
+}) => {
   let partial: ReturnType<typeof summarize> | undefined;
   try {
+    if (mode === "replace")
+      return postMessage(replaceText(pattern, flags, text, template));
+    if (mode === "suite")
+      return postMessage({ outcomes: runSuite(pattern, flags, cases) });
+    if (mode === "compare")
+      return postMessage(compareInput(pattern, flags, text));
     if (mode === "diagnose") {
       postMessage(diagnose(pattern, flags, text, native, selection));
       return;

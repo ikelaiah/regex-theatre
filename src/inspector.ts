@@ -1,4 +1,4 @@
-import Matcher from "./worker?worker&inline";
+import { startJob } from "./worker-job";
 import { summarize, compareResults, type Finding } from "./analysis";
 import type { Result } from "./engine";
 import type { Step } from "./trace";
@@ -50,43 +50,31 @@ export function createInspector(jump: (steps: Step[], index: number) => void) {
     native?: Result,
     mode = "stats",
   ) {
-    const worker = new Matcher();
-    function cancel() {
-      clearTimeout(timer);
-      worker.terminate();
-      jobs.delete(cancel);
-    }
     function finish(data: Parameters<typeof done>[0]) {
-      if (jobs.has(cancel)) {
-        cancel();
-        done(data);
-      }
+      jobs.delete(cancel);
+      done(data);
     }
-    const timer = window.setTimeout(
-      () =>
-        finish({
-          error:
-            (native ? "Simulation" : "Matching") + " stopped after 750 ms.",
-        }),
-      750,
+    const cancel = startJob(
+      {
+        pattern,
+        text: subject.value,
+        flags,
+        mode,
+        native: native && {
+          hits: native.hits,
+          names: native.names,
+          limited: native.limited,
+        },
+      },
+      ({ data }) => finish(data),
+      (error) => finish({ error }),
+      (native ? "Simulation" : "Matching") + " stopped after 750 ms.",
     );
     jobs.add(cancel);
-    worker.onmessage = (e) => finish(e.data);
-    worker.onerror = () => finish({ error: "Worker unavailable." });
-    worker.postMessage({
-      pattern,
-      text: subject.value,
-      flags,
-      mode,
-      native: native && {
-        hits: native.hits,
-        names: native.names,
-        limited: native.limited,
-      },
-    });
   }
   function reset(options: string) {
     jobs.forEach((cancel) => cancel());
+    jobs.clear();
     original = undefined;
     baseline = {};
     requested = false;

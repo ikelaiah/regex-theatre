@@ -40,3 +40,4 @@ onmessage = ({ data: { pattern, flags, text, native, mode, selection } }) => {
     });
   }
 };
+postMessage({ ready: true });

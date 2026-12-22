@@ -52,7 +52,7 @@ Some findings offer **Compare patterns**. This runs a suggested alternative on t
 
 The production file makes no external requests and writes no application storage. Download offline saves a clean copy. Copy expression writes to the system clipboard on request. Browser features, extensions, clipboard history and device backups have their own privacy settings. Use a trusted offline browser for sensitive text.
 
-Regex compilation, parsing and matching run in a disposable worker with a 750 ms timeout. This helps with catastrophic backtracking but cannot guarantee a strict memory limit. Inputs accept up to 4,096 pattern and 100,000 subject UTF-16 code units. Output is capped at 500 matches or 10,000 ranges. Long captures are truncated for display. Syntax support depends on the browser and regexpp.
+Each worker has up to 5 seconds to start before it receives any input. The 750 ms execution limit starts when the browser sends the request to the ready worker. This applies separately to matching, diagnosis, tracing and each Performance Inspector operation. This helps with catastrophic backtracking but cannot guarantee a strict memory limit. Inputs accept up to 4,096 pattern and 100,000 subject UTF-16 code units. Output is capped at 500 matches or 10,000 ranges. Long captures are truncated for display. Syntax support depends on the browser and regexpp.
 
 ## Development
 

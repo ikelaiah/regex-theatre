@@ -5,6 +5,7 @@ const js = read("dist" + html.match(/src="([^"]+\.js)"/)[1]);
 const css = read("dist" + html.match(/href="([^"]+\.css)"/)[1]);
 const licenses = [
   "@fontsource-variable/inter",
+  "@fontsource-variable/fraunces",
   "@fontsource/ibm-plex-mono",
   "lucide",
   "@eslint-community/regexpp",

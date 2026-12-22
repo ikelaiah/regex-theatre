@@ -1,4 +1,4 @@
-import Matcher from "./worker?worker&inline";
+import { startJob } from "./worker-job";
 import type { Result } from "./engine";
 import type { Step } from "./trace";
 import type { Diagnosis, Selection } from "./diagnose";
@@ -25,16 +25,15 @@ export function createExplanation(
   panel.setAttribute("aria-live", "polite");
   const explain = get("explain");
   const highlights = get("highlights");
-  let worker: Worker | undefined, timer: number;
+  let stopDiagnosis: (() => void) | undefined;
   let result: Result | undefined,
     flags = "";
   let failure: Step | undefined;
   let focusRow: Element | undefined;
 
   function cancel() {
-    worker?.terminate();
-    worker = undefined;
-    clearTimeout(timer);
+    stopDiagnosis?.();
+    stopDiagnosis = undefined;
   }
   function clear() {
     cancel();
@@ -198,33 +197,23 @@ export function createExplanation(
     results.prepend(panel);
     results.scrollTop = 0;
     panel.append(node("p", "Checking failed attempts…"));
-    const job = (worker = new Matcher());
-    const fail = (reason: string) => {
-      if (job === worker) {
-        cancel();
-        incomplete(reason);
-      }
-    };
-    timer = window.setTimeout(
-      () => fail("Diagnosis stopped after 750 ms. Try a shorter input."),
-      750,
-    );
-    job.onerror = () => fail("The diagnostic worker could not start.");
-    job.onmessage = ({ data }) => {
-      if (job !== worker) return;
-      if (data.error) return fail(data.error);
-      cancel();
-      render(data, selection);
-    };
     const { names, hits, limited } = result;
-    job.postMessage({
-      mode: "diagnose",
-      pattern: pattern.value,
-      text: subject.value,
-      flags,
-      selection,
-      native: { names, hits, limited },
-    });
+    stopDiagnosis = startJob(
+      {
+        mode: "diagnose",
+        pattern: pattern.value,
+        text: subject.value,
+        flags,
+        selection,
+        native: { names, hits, limited },
+      },
+      ({ data }) => {
+        if (data.error) return incomplete(data.error);
+        render(data, selection);
+      },
+      incomplete,
+      "Diagnosis stopped after 750 ms. Try a shorter input.",
+    );
   }
   explain.onclick = () => {
     const { selectionStart: start, selectionEnd: end } = subject;

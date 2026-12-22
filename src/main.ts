@@ -5,14 +5,11 @@ import {
   Download,
   Sun,
   Moon,
-  Regex,
   Layers,
   ChevronDown,
   Copy,
-  TextAlignStart,
   Trash2,
   ScanSearch,
-  ListTree,
   BookOpen,
   X,
   Check,
@@ -29,7 +26,7 @@ import {
   Pause,
   Undo2,
 } from "lucide";
-import Matcher from "./worker?worker&inline";
+import { startJob } from "./worker-job";
 import type { Result, Token } from "./engine";
 
 // Capture only the original static document, before any user interaction.
@@ -49,14 +46,11 @@ function icons() {
       Download,
       Sun,
       Moon,
-      Regex,
       Layers,
       ChevronDown,
       Copy,
-      TextAlignStart,
       Trash2,
       ScanSearch,
-      ListTree,
       BookOpen,
       X,
       Check,
@@ -87,7 +81,7 @@ const examples = [
     "Email addresses",
     String.raw`(\w+)@(\w+\.\w+)`,
     "g",
-    "Contact us at hello@example.com\nSupport: help@studio.io\nSend feedback to team@theatre.dev\nNo email on this line.",
+    "Contact: hello@example.com\nSupport: help@studio.io\nFeedback: team@theatre.dev\nNo email on this line.",
   ],
   ["Optional plural", "(cat|dog)s?", "g", "cat dogs cats dog"],
   ["Wrong date separator", String.raw`^\d{4}-\d{2}-\d{2}$`, "", "2026/03/15"],
@@ -250,6 +244,11 @@ function showMatches({ hits, names, limited }: Result) {
       element("small", start + "–" + end),
     );
     details.append(summary);
+    // Link each result to its exact occurrence, including duplicate strings.
+    const emphasize = () =>
+      mark.classList.toggle("linked", details.matches(":hover, :focus-within"));
+    details.onmouseenter = details.onmouseleave = emphasize;
+    summary.onfocus = summary.onblur = emphasize;
     const group = (
       name: string,
       range: (typeof ranges)[number],
@@ -295,7 +294,7 @@ $("#expand").onclick = () => {
   const open = !!results.querySelector("details:not([open])");
   results.querySelectorAll("details").forEach((d) => (d.open = open));
 };
-let worker: Worker | undefined, delay: number, timer: number;
+let cancelMatch: (() => void) | undefined, delay: number;
 const player = createPlayer();
 function update() {
   player.diagram.reset();
@@ -305,10 +304,9 @@ function update() {
       ? "Checking expression…"
       : "Enter an expression to start tracing.",
   );
-  worker?.terminate();
-  worker = undefined;
+  cancelMatch?.();
+  cancelMatch = undefined;
   clearTimeout(delay);
-  clearTimeout(timer);
   $("#flags code").textContent = active || "flags";
   document
     .querySelectorAll<HTMLElement>("[data-flag]")
@@ -329,8 +327,6 @@ function update() {
   $("#expand").hidden = true;
   sync();
   function fail(msg: string) {
-    worker?.terminate();
-    clearTimeout(timer);
     $("#error").textContent = msg;
     player.diagram.error();
     player.inspector.fail(msg);
@@ -344,40 +340,30 @@ function update() {
     return;
   }
   delay = window.setTimeout(() => {
-    const task = new Matcher();
-    worker = task;
-    timer = window.setTimeout(
-      () =>
-        fail(
-          "Matching stopped after 750 ms. Try a simpler expression or shorter text.",
-        ),
-      750,
+    cancelMatch = startJob(
+      {
+        mode: "edit",
+        pattern: pattern.value,
+        text: subject.value,
+        flags: active,
+      },
+      ({ data }) => {
+        if (data.findings) {
+          player.diagram.load(data.diagram);
+          player.inspector.findings(data.findings);
+          return;
+        }
+        if (data.error) return fail(data.error);
+        drawTokens(data.tokens);
+        player.diagram.ready(data.tokens);
+        showMatches(data);
+        player.ready(data, active);
+        player.inspector.ready(data);
+        sync();
+      },
+      fail,
+      "Matching stopped after 750 ms. Try a simpler expression or shorter text.",
     );
-    task.onerror = () =>
-      fail("Could not run the regex worker in this browser.");
-    task.onmessage = ({ data }) => {
-      if (task !== worker) return;
-      if (data.findings) {
-        player.diagram.load(data.diagram);
-        player.inspector.findings(data.findings);
-        return;
-      }
-      clearTimeout(timer);
-      task.terminate();
-      if (data.error) return fail(data.error);
-      drawTokens(data.tokens);
-      player.diagram.ready(data.tokens);
-      showMatches(data);
-      player.ready(data, active);
-      player.inspector.ready(data);
-      sync();
-    };
-    task.postMessage({
-      mode: "edit",
-      pattern: pattern.value,
-      text: subject.value,
-      flags: active,
-    });
   }, 100);
 }
 pattern.oninput = subject.oninput = update;

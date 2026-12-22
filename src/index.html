@@ -4,30 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Regex Theatre</title>
-    <link rel="icon" href="data:," />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2052%22%20width%3D%2246%22%20height%3D%2246%22%20aria-hidden%3D%22true%22%3E%0A%3Cpath%20fill%3D%22%23941e40%22%20d%3D%22M2%2049V6Q26-2%2050%206v43H37l3-18Q29%2022%2026%2010%2023%2022%2012%2031l3%2018Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23d54b58%22%20d%3D%22M3%206Q15%202%2025%203%2018%2021%203%2026Zm46%200Q37%202%2027%203q7%2018%2022%2023ZM2%2033l5-2-2%2018H2zm48%200-5-2%202%2018h3Z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23f3ba78%22%20stroke-width%3D%221.6%22%20d%3D%22M3%2030Q21%2021%2026%207q5%2014%2023%2023M2%2034l10-4m28%200%2010%204%22%2F%3E%0A%3Cpath%20stroke%3D%22%23d79432%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%20d%3D%22M28%2026v15m-6.5-11.25%2013%207.5m0-7.5-13%207.5%22%2F%3E%0A%3Ccircle%20fill%3D%22%23d79432%22%20cx%3D%2219%22%20cy%3D%2241%22%20r%3D%222.2%22%2F%3E%3C%2Fsvg%3E"
+    />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
       <nav>
         <h1>
-          <svg viewBox="0 0 48 44" width="48" height="44" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 52 52"
+            width="46"
+            height="46"
+            aria-hidden="true"
+          >
             <path
-              fill="#9f2033"
-              d="M2 4Q24-2 46 4v38l-14-2 6-30H10l6 30-14 2Z"
+              fill="#941e40"
+              d="M2 49V6Q26-2 50 6v43H37l3-18Q29 22 26 10 23 22 12 31l3 18Z"
             />
             <path
-              fill="#df4352"
-              d="M2 4Q24-2 46 4v35l-5 2-3-16Q27 21 24 8 21 21 10 25L7 41l-5-2Z"
+              fill="#d54b58"
+              d="M3 6Q15 2 25 3 18 21 3 26Zm46 0Q37 2 27 3q7 18 22 23ZM2 33l5-2-2 18H2zm48 0-5-2 2 18h3Z"
             />
             <path
-              fill="#ac2139"
-              d="M8 6v15Q14 17 16 5L12 18Q22 11 23 4Zm32 0v15Q34 17 32 5l4 13Q26 11 25 4Z"
+              fill="none"
+              stroke="#f3ba78"
+              stroke-width="1.6"
+              d="M3 30Q21 21 26 7q5 14 23 23M2 34l10-4m28 0 10 4"
             />
             <path
-              fill="#f3ad42"
-              d="m24 20 2.3 5.6 6 .5-4.6 4 1.5 6-5.2-3.3-5.2 3.3 1.5-6-4.6-4 6-.5Z"
-            /></svg
+              stroke="#d79432"
+              stroke-linecap="round"
+              stroke-width="3"
+              d="M28 26v15m-6.5-11.25 13 7.5m0-7.5-13 7.5"
+            />
+            <circle fill="#d79432" cx="19" cy="41" r="2.2" /></svg
           >Regex&nbsp;<em>Theatre</em>
         </h1>
         <button id="privacy" aria-label="Local only">
@@ -41,12 +55,49 @@
     </header>
     <main>
       <section class="expression">
+        <svg
+          class="drapes"
+          viewBox="0 0 1180 140"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <g id="folds">
+              <path d="M0 0h394Q210 30 0 133Z" fill="#ff8692" opacity=".065" />
+              <path d="M0 0h292Q151 24 0 123Z" fill="#f95f78" opacity=".11" />
+              <path d="M0 0h170Q61 38 0 127Z" fill="#360817" opacity=".24" />
+              <path d="M0 0h93Q34 36 0 105Z" fill="#fe7781" opacity=".18" />
+              <path
+                stroke="#f5b47d"
+                opacity=".23"
+                d="M0 78Q45 19 124 0M0 91Q52 24 146 0M0 105Q128 16 267 0M0 112Q129 17 291 0M0 127Q202 20 430 0"
+              />
+            </g>
+          </defs>
+          <use href="#folds" />
+          <use href="#folds" transform="translate(1180 0) scale(-1 1)" />
+        </svg>
         <div class="heading">
           <h2>
-            <i data-lucide="regex"></i
-            ><label for="pattern">Regular expression</label>
+            <label for="pattern">Regular expression</label>
           </h2>
-          <div class="language"><b>JS</b> JavaScript</div>
+          <svg
+            class="ornament"
+            viewBox="0 0 196 36"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 18H68M128 18H195M39 14H67M129 14H157M39 22H67M129 22H157M75 15l3 3-3 3-3-3ZM121 15l3 3-3 3-3-3Z"
+            />
+            <path
+              d="M98 1Q100 16 113 18 100 20 98 35 96 20 83 18 96 16 98 1"
+              fill="currentColor"
+            />
+            <path d="M92 12l-5-5m17 5 5-5M92 24l-5 5m17-5 5 5" />
+          </svg>
           <div class="popup">
             <button class="outline" id="examples" aria-expanded="false">
               <i data-lucide="layers"></i>Examples<i
@@ -98,6 +149,7 @@
               data-lucide="chevron-down"
             ></i>
           </button>
+          <div class="language"><b>JS</b> JavaScript</div>
           <div id="railTools" hidden>
             <button id="follow" aria-pressed="false">
               <i data-lucide="route"></i>Follow Trace
@@ -146,8 +198,7 @@
           <section>
             <div class="heading">
               <h2>
-                <i data-lucide="text-align-start"></i
-                ><label for="subject">Test string</label>
+                <label for="subject">Test string</label>
               </h2>
               <button
                 id="explain"
@@ -291,7 +342,7 @@
         </div>
         <section class="breakdown">
           <div class="heading">
-            <h2><i data-lucide="list-tree"></i>Pattern breakdown</h2>
+            <h2>Pattern breakdown</h2>
             <button id="reference">
               <i data-lucide="book-open"></i>Quick reference
             </button>

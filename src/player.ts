@@ -1,7 +1,7 @@
 import { createDiagram } from "./diagram";
 import { createExplanation } from "./explanation";
 import { createInspector } from "./inspector";
-import Matcher from "./worker?worker&inline";
+import { startJob } from "./worker-job";
 import type { Result, Token } from "./engine";
 import type { Step } from "./trace";
 
@@ -47,9 +47,8 @@ export function createPlayer() {
     steps: Step[] = [],
     index = 0,
     interval = 0,
-    timeout = 0,
     flags = "";
-  let task: Worker | undefined, result: Result | undefined;
+  let stopTrace: (() => void) | undefined, result: Result | undefined;
   let original: Node[] = [],
     marks: Node[] = [];
   let selected: Element | undefined;
@@ -62,9 +61,8 @@ export function createPlayer() {
   }
   function cancel() {
     pause();
-    task?.terminate();
-    task = undefined;
-    clearTimeout(timeout);
+    stopTrace?.();
+    stopTrace = undefined;
   }
   function message(value: string) {
     get("notice").textContent = value;
@@ -103,35 +101,24 @@ export function createPlayer() {
   function start() {
     if (!result) return;
     message("Preparing simulation…");
-    const job = new Matcher();
-    task = job;
-    const fail = (reason: string) => {
-      if (job === task) {
-        cancel();
-        message(reason);
-      }
-    };
-    timeout = window.setTimeout(
-      () => fail("Trace stopped after 750 ms. Try a shorter test string."),
-      750,
-    );
-    job.onerror = () => fail("Could not run the trace worker.");
-    job.onmessage = ({ data }) => {
-      if (job !== task) return;
-      if (data.error) return fail(data.error);
-      cancel();
-      steps = data;
-      timeline.max = String(steps.length - 1);
-      message("");
-      render(0);
-    };
     const { names, hits, limited } = result;
-    job.postMessage({
-      pattern: pattern.value,
-      text: text.value,
-      flags,
-      native: { names, hits, limited },
-    });
+    stopTrace = startJob(
+      {
+        pattern: pattern.value,
+        text: text.value,
+        flags,
+        native: { names, hits, limited },
+      },
+      ({ data }) => {
+        if (data.error) return message(data.error);
+        steps = data;
+        timeline.max = String(steps.length - 1);
+        message("");
+        render(0);
+      },
+      message,
+      "Trace stopped after 750 ms. Try a shorter test string.",
+    );
   }
   function switchTab(target: HTMLButtonElement) {
     if (current === target) return;

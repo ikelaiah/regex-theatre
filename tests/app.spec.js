@@ -335,6 +335,51 @@ test("GitHub Pages entry loads fonts, styles and matching under the repository p
         .filter((font) => font.status === "loaded")
         .map((font) => font.family);
     }),
-  ).toEqual(expect.arrayContaining(["Inter", "Plex"]));
+  ).toEqual(expect.arrayContaining(["Inter", "Plex", "Fraunces"]));
+  await page.locator("#results summary").nth(1).hover();
+  await expect(page.locator("mark.linked")).toHaveText("help@studio.io");
+  await page.locator("#results summary").first().focus();
+  await page.locator("#pattern").hover();
+  await expect(page.locator("mark.linked")).toHaveText("hello@example.com");
   expect(requests).toEqual([url]);
+});
+
+test("offline comparisons keep their execution budget after slow worker startup", async ({
+  page,
+  context,
+}) => {
+  await context.setOffline(true);
+  await page.addInitScript(() => {
+    // Hold each worker's first message longer than the execution deadline.
+    window.Worker = class extends Worker {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener(
+          "message",
+          (event) => {
+            event.stopImmediatePropagation();
+            setTimeout(
+              () =>
+                this.dispatchEvent(
+                  new MessageEvent("message", { data: event.data }),
+                ),
+              900,
+            );
+          },
+          { once: true },
+        );
+      }
+    };
+  });
+  await page.goto(pathToFileURL("regex-theatre.html").href);
+  await page.fill("#subject", "aaaa");
+  await page.fill("#pattern", "(a|aa)+$");
+  await page.click("#performanceTab");
+  await page.getByRole("button", { name: "Compare patterns" }).click();
+  const table = page.locator("#performance table");
+  await expect(table).toBeVisible();
+  await expect(
+    table.locator("tr").filter({ hasText: "Steps" }).locator("td"),
+  ).toHaveText([/^\d+$/, /^\d+$/]);
+  await expect(page.locator("#performance")).not.toContainText("stopped after");
 });

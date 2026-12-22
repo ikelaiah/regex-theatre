@@ -4,6 +4,16 @@ Open [regex-theatre.html](regex-theatre.html) in a modern browser with JavaScrip
 
 Enter a JavaScript pattern without delimiters. Use the flags dropdown to change matching behavior. Select a row in **Pattern breakdown** to select the corresponding source. Expand matches to inspect numbered or named captures. Positions are zero-based UTF-16 offsets with an exclusive end. The app uses the indices flag internally for every run. Examples replace both editors. The email and date patterns illustrate syntax and do not validate addresses or calendar dates.
 
+## Interactive railroad diagrams
+
+Choose **Examples → Optional plural** and open **Railroad diagram** below the expression. Read `(cat|dog)s?` from Start to End. The tracks split for `cat` and `dog`, then rejoin before `s`. The upper track skips the optional letter. Loops show repetition counts. Dashed frames mark lookarounds, which check surrounding text without advancing the outer cursor.
+
+Click a token or focus it and press Enter to select the corresponding source. Selecting a Pattern breakdown row reveals the token inside folded groups. Use the minus and plus controls inside a group to fold and reopen it. Long paths wrap between tokens. Drag the background or scroll to pan, click the zoom percentage to fit, and press Escape to leave the expanded view.
+
+Turn on **Follow Trace** to step through the simulation. The active token and branch use the current step’s color. Teal outlines show previously accepted tokens in this attempt, including earlier paths that may have been abandoned. Try **Greedy backtracking** and **Next backtrack** to see where the engine gives back a repetition.
+
+The structural view works independently of playback and can remain available when native matching times out. To keep rendering bounded, diagrams support up to 2,048 pattern code units, 450 elements and alternative separators combined, and 20 levels of nesting.
+
 ## Why didn’t it match?
 
 Try **Examples → Wrong date separator**. When a valid pattern has no matches, **Matches** explains the failed check on a simulated path that consumed the most input. The preview marks the accepted prefix and failure position. **Highlight token** selects the pattern fragment. **View in Trace** opens the corresponding step. Expand **Other possible causes** when several checks could explain the result.

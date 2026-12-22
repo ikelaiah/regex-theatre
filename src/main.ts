@@ -16,6 +16,10 @@ import {
   BookOpen,
   X,
   Check,
+  Workflow,
+  Minus,
+  Plus,
+  Maximize,
   Gauge,
   Route,
   RotateCcw,
@@ -56,6 +60,10 @@ function icons() {
       BookOpen,
       X,
       Check,
+      Workflow,
+      Minus,
+      Plus,
+      Maximize,
       Gauge,
       Route,
       RotateCcw,
@@ -81,6 +89,7 @@ const examples = [
     "g",
     "Contact us at hello@example.com\nSupport: help@studio.io\nSend feedback to team@theatre.dev\nNo email on this line.",
   ],
+  ["Optional plural", "(cat|dog)s?", "g", "cat dogs cats dog"],
   ["Wrong date separator", String.raw`^\d{4}-\d{2}-\d{2}$`, "", "2026/03/15"],
   ["Missing digits", String.raw`ID-\d{4}`, "g", "ID-1234 and ID-12"],
   ["Nested repetition", "(a+)+$", "", "aaaaa!"],
@@ -211,6 +220,7 @@ function drawTokens(list: Token[]) {
     row.title = "Select " + chunk + " in the expression";
     row.onclick = () => {
       player.select(t);
+      player.diagram.pick(t);
       pattern.focus();
       pattern.setSelectionRange(t.start, t.end);
     };
@@ -288,6 +298,7 @@ $("#expand").onclick = () => {
 let worker: Worker | undefined, delay: number, timer: number;
 const player = createPlayer();
 function update() {
+  player.diagram.reset();
   player.inspector.reset(active);
   player.reset(
     pattern.value
@@ -321,6 +332,7 @@ function update() {
     worker?.terminate();
     clearTimeout(timer);
     $("#error").textContent = msg;
+    player.diagram.error();
     player.inspector.fail(msg);
     player.reset("Resolve the error above to trace this expression.");
     if (msg.includes("stopped after")) player.explanation.timeout();
@@ -346,6 +358,7 @@ function update() {
     task.onmessage = ({ data }) => {
       if (task !== worker) return;
       if (data.findings) {
+        player.diagram.load(data.diagram);
         player.inspector.findings(data.findings);
         return;
       }
@@ -353,6 +366,7 @@ function update() {
       task.terminate();
       if (data.error) return fail(data.error);
       drawTokens(data.tokens);
+      player.diagram.ready(data.tokens);
       showMatches(data);
       player.ready(data, active);
       player.inspector.ready(data);

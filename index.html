@@ -87,6 +87,60 @@
         </div>
         <div role="alert" id="error"></div>
       </section>
+      <section class="rail">
+        <div class="railHead">
+          <button
+            id="railToggle"
+            aria-expanded="false"
+            aria-controls="railBody"
+          >
+            <i data-lucide="workflow"></i>Railroad diagram<i
+              data-lucide="chevron-down"
+            ></i>
+          </button>
+          <div id="railTools" hidden>
+            <button id="follow" aria-pressed="false">
+              <i data-lucide="route"></i>Follow Trace
+            </button>
+            <button id="zoomOut" aria-label="Zoom out">
+              <i data-lucide="minus"></i>
+            </button>
+            <button
+              id="fit"
+              title="Fit diagram to width"
+              aria-label="Fit diagram to width"
+            >
+              100%
+            </button>
+            <button id="zoomIn" aria-label="Zoom in">
+              <i data-lucide="plus"></i>
+            </button>
+            <button
+              id="large"
+              title="Expand diagram"
+              aria-label="Expand diagram"
+              aria-pressed="false"
+            >
+              <i data-lucide="maximize"></i>
+            </button>
+          </div>
+        </div>
+        <div id="railBody" hidden>
+          <div id="tracks" tabindex="0" aria-label="Diagram viewport"></div>
+          <div class="railFooter">
+            <div id="railControls" hidden>
+              <button id="railPrev" aria-label="Previous trace step">
+                <i data-lucide="step-back"></i>
+              </button>
+              <button id="railPlay">Play</button>
+              <button id="railNext" aria-label="Next trace step">
+                <i data-lucide="step-forward"></i>
+              </button>
+            </div>
+            <span id="railHint" role="status"></span>
+          </div>
+        </div>
+      </section>
       <div class="columns">
         <div class="left">
           <section>

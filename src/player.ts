@@ -1,3 +1,4 @@
+import { createDiagram } from "./diagram";
 import { createExplanation } from "./explanation";
 import { createInspector } from "./inspector";
 import Matcher from "./worker?worker&inline";
@@ -34,6 +35,12 @@ export function createPlayer() {
     switchTab(trace);
     trace.focus();
   }
+  const diagram = createDiagram((range) => {
+    const token = result?.tokens.find(
+      (t) => t.start === range.start && t.end === range.end,
+    );
+    if (token) select(token);
+  });
   const inspector = createInspector(jump);
   const explanation = createExplanation(jump);
   let active = false,
@@ -133,6 +140,7 @@ export function createPlayer() {
       steps = [];
       get("simulation").textContent = "Simulation";
     }
+    if (target !== trace) diagram.leave();
     explanation.hide();
     current = target;
     const on = target === trace;
@@ -393,6 +401,7 @@ export function createPlayer() {
     button("jump").disabled = nextBacktrack() < 0;
     highlight(s);
     tape(s);
+    diagram.step(steps, i);
   }
   function seek(i: number) {
     pause();
@@ -446,5 +455,5 @@ export function createPlayer() {
     if (at >= 0) seek(at);
     else pause();
   }
-  return { reset, ready, select, inspector, explanation };
+  return { reset, ready, select, inspector, explanation, diagram };
 }

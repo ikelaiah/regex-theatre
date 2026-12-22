@@ -309,3 +309,30 @@ test("railroad navigation, folding, zoom and trace backtracking", async ({
   await expect(page.locator("#railHint")).toContainText("Correct");
   await expect(page.locator("#tracks svg")).toHaveCount(0);
 });
+
+test("GitHub Pages entry loads fonts, styles and matching under the repository path", async ({
+  page,
+}) => {
+  const url = "http://127.0.0.1:4180/regex-theatre/";
+  const requests = [];
+  await page.route("**/*", (route) => {
+    const target = route.request().url();
+    if (!target.startsWith("http")) return route.continue();
+    requests.push(target);
+    return target === url
+      ? route.fulfill({ path: "index.html", contentType: "text/html" })
+      : route.abort();
+  });
+  await page.goto(url);
+  await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
+  await expect(page.locator("mark")).toHaveCount(3);
+  expect(
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts]
+        .filter((font) => font.status === "loaded")
+        .map((font) => font.family);
+    }),
+  ).toEqual(expect.arrayContaining(["Inter", "Plex"]));
+  expect(requests).toEqual([url]);
+});

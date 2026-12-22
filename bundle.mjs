@@ -25,3 +25,4 @@ const out = html
   );
 writeFileSync("dist/index.html", out);
 writeFileSync("regex-theatre.html", out);
+writeFileSync("index.html", out);

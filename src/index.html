@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Regex Theatre</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <h1>
+          <svg viewBox="0 0 48 44" width="48" height="44" aria-hidden="true">
+            <path
+              fill="#9f2033"
+              d="M2 4Q24-2 46 4v38l-14-2 6-30H10l6 30-14 2Z"
+            />
+            <path
+              fill="#df4352"
+              d="M2 4Q24-2 46 4v35l-5 2-3-16Q27 21 24 8 21 21 10 25L7 41l-5-2Z"
+            />
+            <path
+              fill="#ac2139"
+              d="M8 6v15Q14 17 16 5L12 18Q22 11 23 4Zm32 0v15Q34 17 32 5l4 13Q26 11 25 4Z"
+            />
+            <path
+              fill="#f3ad42"
+              d="m24 20 2.3 5.6 6 .5-4.6 4 1.5 6-5.2-3.3-5.2 3.3 1.5-6-4.6-4 6-.5Z"
+            /></svg
+          >Regex&nbsp;<em>Theatre</em>
+        </h1>
+        <button id="privacy" aria-label="Local only">
+          <i data-lucide="shield-check"></i><span>Local only</span>
+        </button>
+        <button id="download" aria-label="Download offline">
+          <i data-lucide="download"></i><span>Download offline</span>
+        </button>
+        <button id="theme" aria-label="Toggle theme"></button>
+      </nav>
+    </header>
+    <main>
+      <section class="expression">
+        <div class="heading">
+          <h2>
+            <i data-lucide="regex"></i
+            ><label for="pattern">Regular expression</label>
+          </h2>
+          <div class="language"><b>JS</b> JavaScript</div>
+          <div class="popup">
+            <button class="outline" id="examples" aria-expanded="false">
+              <i data-lucide="layers"></i>Examples<i
+                data-lucide="chevron-down"
+              ></i>
+            </button>
+            <div hidden class="menu" id="samples"></div>
+          </div>
+        </div>
+        <div class="bar">
+          <strong>/</strong>
+          <div class="editor">
+            <div id="syntax" aria-hidden="true"></div>
+            <input
+              id="pattern"
+              maxlength="4096"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Enter a pattern"
+            />
+          </div>
+          <strong>/</strong>
+          <div class="popup">
+            <button id="flags" aria-label="Regex flags" aria-expanded="false">
+              <code></code><i data-lucide="chevron-down"></i>
+            </button>
+            <div class="menu" hidden id="options"></div>
+          </div>
+          <button
+            id="copy"
+            title="Copy expression"
+            aria-label="Copy expression"
+          >
+            <i data-lucide="copy"></i>
+          </button>
+        </div>
+        <div role="alert" id="error"></div>
+      </section>
+      <section class="rail">
+        <div class="railHead">
+          <button
+            id="railToggle"
+            aria-expanded="false"
+            aria-controls="railBody"
+          >
+            <i data-lucide="workflow"></i>Railroad diagram<i
+              data-lucide="chevron-down"
+            ></i>
+          </button>
+          <div id="railTools" hidden>
+            <button id="follow" aria-pressed="false">
+              <i data-lucide="route"></i>Follow Trace
+            </button>
+            <button id="zoomOut" aria-label="Zoom out">
+              <i data-lucide="minus"></i>
+            </button>
+            <button
+              id="fit"
+              title="Fit diagram to width"
+              aria-label="Fit diagram to width"
+            >
+              100%
+            </button>
+            <button id="zoomIn" aria-label="Zoom in">
+              <i data-lucide="plus"></i>
+            </button>
+            <button
+              id="large"
+              title="Expand diagram"
+              aria-label="Expand diagram"
+              aria-pressed="false"
+            >
+              <i data-lucide="maximize"></i>
+            </button>
+          </div>
+        </div>
+        <div id="railBody" hidden>
+          <div id="tracks" tabindex="0" aria-label="Diagram viewport"></div>
+          <div class="railFooter">
+            <div id="railControls" hidden>
+              <button id="railPrev" aria-label="Previous trace step">
+                <i data-lucide="step-back"></i>
+              </button>
+              <button id="railPlay">Play</button>
+              <button id="railNext" aria-label="Next trace step">
+                <i data-lucide="step-forward"></i>
+              </button>
+            </div>
+            <span id="railHint" role="status"></span>
+          </div>
+        </div>
+      </section>
+      <div class="columns">
+        <div class="left">
+          <section>
+            <div class="heading">
+              <h2>
+                <i data-lucide="text-align-start"></i
+                ><label for="subject">Test string</label>
+              </h2>
+              <button
+                id="explain"
+                hidden
+                title="Check the start of the selected text in context"
+              >
+                Explain selection
+              </button>
+              <small id="length"></small
+              ><button
+                id="clear"
+                title="Clear test string"
+                aria-label="Clear test string"
+              >
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <div class="test">
+              <div id="lines" aria-hidden="true"></div>
+              <div class="editor">
+                <div id="highlights" aria-hidden="true"></div>
+                <textarea
+                  id="subject"
+                  wrap="off"
+                  maxlength="100000"
+                  spellcheck="false"
+                  autocorrect="off"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  placeholder="Type or paste text here"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+          <section>
+            <div class="heading tabs">
+              <div role="tablist" aria-label="Analysis">
+                <button
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="results"
+                  id="matchesTab"
+                >
+                  <i data-lucide="scan-search"></i>Matches
+                  <span id="count" aria-live="polite"></span>
+                </button>
+                <button
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="trace"
+                  tabindex="-1"
+                  id="traceTab"
+                >
+                  <i data-lucide="route"></i>Trace
+                </button>
+                <button
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="performance"
+                  tabindex="-1"
+                  id="performanceTab"
+                >
+                  <i data-lucide="gauge"></i>Performance<span
+                    id="warnings"
+                    hidden
+                    aria-live="polite"
+                  ></span>
+                </button>
+              </div>
+              <button id="expand"></button>
+              <span id="simulation" hidden>Simulation</span>
+            </div>
+            <div
+              id="results"
+              role="tabpanel"
+              aria-labelledby="matchesTab"
+            ></div>
+            <div
+              id="performance"
+              role="tabpanel"
+              aria-labelledby="performanceTab"
+              hidden
+            ></div>
+            <div id="trace" role="tabpanel" aria-labelledby="traceTab" hidden>
+              <p id="notice" role="status"></p>
+              <div id="player" hidden>
+                <div class="readout">
+                  <b id="event"></b><code id="fragment"></code
+                  ><small id="position"></small>
+                </div>
+                <div id="checkBar" hidden>
+                  <span id="checkLabel"></span
+                  ><button id="skipCheck" class="outline">Skip check</button>
+                </div>
+                <div id="tape" aria-hidden="true"></div>
+                <div id="guide" aria-live="polite"></div>
+                <input
+                  type="range"
+                  min="0"
+                  value="0"
+                  id="timeline"
+                  aria-label="Trace step"
+                />
+                <div class="transport">
+                  <button id="restart" title="Restart" aria-label="Restart">
+                    <i data-lucide="rotate-ccw"></i>
+                  </button>
+                  <button
+                    id="prev"
+                    title="Previous step"
+                    aria-label="Previous step"
+                  >
+                    <i data-lucide="step-back"></i>
+                  </button>
+                  <button id="play" title="Play" aria-label="Play">
+                    <i data-lucide="play"></i><i data-lucide="pause"></i>
+                  </button>
+                  <button id="next" title="Next step" aria-label="Next step">
+                    <i data-lucide="step-forward"></i>
+                  </button>
+                  <select id="speed" aria-label="Playback speed">
+                    <option value=".5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                  </select>
+                  <button id="jump" title="Next backtrack">
+                    <i data-lucide="undo-2"></i>Next backtrack
+                  </button>
+                </div>
+                <details id="technical">
+                  <summary>Technical details</summary>
+                  <div id="metrics"></div>
+                  Simulated steps follow JavaScript matching rules. The browser
+                  may optimize the actual execution. Offsets count UTF-16 code
+                  units.
+                </details>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="breakdown">
+          <div class="heading">
+            <h2><i data-lucide="list-tree"></i>Pattern breakdown</h2>
+            <button id="reference">
+              <i data-lucide="book-open"></i>Quick reference
+            </button>
+          </div>
+          <div id="tokens"></div>
+        </section>
+      </div>
+    </main>
+    <dialog>
+      <div class="heading">
+        <h2></h2>
+        <button aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <article></article>
+    </dialog>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

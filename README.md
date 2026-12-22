@@ -71,7 +71,7 @@ npm test
 npm run preview -- --host 127.0.0.1
 ```
 
-The build produces identical dist/index.html and regex-theatre.html files. Keep the latter with source changes. Use the production build for offline and privacy checks.
+Edit the development template in `src/index.html`. The build writes identical copies to `dist/index.html`, `index.html` (GitHub Pages) and `regex-theatre.html` (offline download). Commit both root HTML files with source changes. Use the production build for offline and privacy checks.
 
 Run browser tests after building with `npx playwright install chromium` followed by `npm run test:browser`. Alternatively set CHROMIUM_PATH to an existing compatible headless Chromium executable with local file access. Tests use a temporary local server on port 4180 and exercise both standalone files offline.
 

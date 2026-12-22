@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { createReadStream } from "node:fs";
 export default defineConfig({
+  root: "src",
   optimizeDeps: { include: ["@eslint-community/regexpp", "lucide"] },
   plugins: [
     {
@@ -14,6 +15,11 @@ export default defineConfig({
       },
     },
   ],
-  build: { assetsInlineLimit: 1000000, modulePreload: false },
-  test: { include: ["src/**/*.test.ts"] },
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
+    assetsInlineLimit: 1000000,
+    modulePreload: false,
+  },
+  test: { include: ["**/*.test.ts"] },
 });

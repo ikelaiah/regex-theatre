@@ -255,6 +255,8 @@ test("explains the best failure, alternate branches and a selected start in cont
   await page.click(".dismiss");
   await page.click("#traceTab");
   await expect(page.locator("#simulation")).toHaveText("Simulation");
+  // The whole-input worker replaces the selection trace asynchronously.
+  await expect(page.locator("#timeline")).toBeVisible();
   await page.locator("#timeline").press("Home");
   await expect(page.locator("#guide")).toContainText("position 0");
   await page.click("#matchesTab");

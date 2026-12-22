@@ -28,7 +28,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run test:browser -- --reporter=list,github
       - name: Prepare only the tested, self-contained HTML
         run: |
           cmp dist/index.html regex-theatre.html

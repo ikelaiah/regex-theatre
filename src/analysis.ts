@@ -135,12 +135,17 @@ export function inspect(tree: AST.Pattern, flags: string) {
           q.min === 1 &&
           q.greedy &&
           /^[a-zA-Z0-9]$/.test(a) &&
-          (body.type === "CapturingGroup" || !body.modifiers);
+          (body.type === "CapturingGroup"
+            ? !body.references.length
+            : !body.modifiers);
         const opening = body.raw.slice(0, branches[0].start - body.start);
         warn(
           q,
           "Overlapping alternatives",
-          "One branch starts with another branch. Under repetition, a failing suffix may cause retries of earlier choices. Try factoring the shared prefix.",
+          "One branch starts with another branch. Under repetition, a failing suffix may cause retries of earlier choices. Try factoring the shared prefix." +
+            (simple && body.type === "CapturingGroup"
+              ? " This rewrite can change the captured text. Check any replacements and callers."
+              : ""),
           simple ? opening + a + "+)" : undefined,
         );
       }

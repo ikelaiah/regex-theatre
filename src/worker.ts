@@ -1,3 +1,4 @@
+import { generate, lint } from "./coach-engine";
 import { replaceText, runSuite, compareInput } from "./workbench";
 import { railroad } from "./rail-model";
 import { diagnose } from "./diagnose";
@@ -9,6 +10,8 @@ onmessage = ({
 }) => {
   let partial: ReturnType<typeof summarize> | undefined;
   try {
+    if (mode === "generate")
+      return postMessage({ candidates: generate(pattern, flags, text) });
     if (mode === "replace")
       return postMessage(replaceText(pattern, flags, text, template));
     if (mode === "suite")
@@ -30,11 +33,14 @@ onmessage = ({
         flags,
         text,
         mode === "edit"
-          ? (tree) =>
+          ? (tree) => {
+              const findings = inspect(tree, flags);
               postMessage({
-                findings: inspect(tree, flags),
+                findings,
+                hints: lint(tree, flags, findings),
                 diagram: railroad(tree),
-              })
+              });
+            }
           : undefined,
       );
       postMessage(result);

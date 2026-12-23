@@ -1,0 +1,280 @@
+#coachBar,
+.coachLine,
+.candidate label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#coachBar {
+  position: relative;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid #ffdea32e;
+}
+#coachBar button {
+  color: #ffece3;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+#coachBar button:hover,
+#coachBar button[aria-expanded="true"] {
+  background: #ffffff20;
+}
+#lintToggle {
+  margin-right: auto;
+}
+#lintCount:not(:empty) {
+  font: 600 12px Inter;
+  background: #ffdb9f;
+  color: #521027;
+  border-radius: 14px;
+  padding: 2px 7px;
+}
+#lintList {
+  position: relative;
+  color: var(--ink);
+  background: var(--white);
+  border-radius: 10px;
+  max-height: 310px;
+  overflow: auto;
+  padding: 14px 18px;
+  font-size: 15px;
+}
+.hint + .hint {
+  margin-top: 12px;
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+}
+.hint .level,
+#coach small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hint .level {
+  color: var(--orange);
+  margin-right: 10px;
+}
+.hint > code {
+  display: block;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.hint .lintSpan {
+  color: var(--ink);
+  background: var(--blush);
+  border-bottom: 2px solid var(--accent);
+}
+.hint p {
+  color: var(--muted);
+  margin: 8px 0;
+  line-height: 1.55;
+}
+.hint code,
+#coach code {
+  font: 15px var(--mono);
+  overflow-wrap: anywhere;
+}
+.hint button {
+  color: var(--accent);
+}
+.hint .primary,
+#coach .primary {
+  background: var(--accent);
+  color: var(--white);
+  padding: 9px 14px;
+}
+#coach {
+  width: min(760px, 95vw);
+  max-height: 90dvh;
+}
+#coach .workHead {
+  background: linear-gradient(115deg, #511127, #861c3f 47%, #501126);
+  color: #fff6e9;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#coachTitle {
+  font:
+    620 22px Fraunces,
+    serif;
+  color: inherit;
+}
+#closeCoach {
+  margin-left: auto;
+  color: inherit;
+}
+#closeCoach:hover {
+  background: #ffffff22;
+}
+#coachBody {
+  padding: 18px 22px;
+  line-height: 1.5;
+}
+#coachBody p {
+  margin: 10px 0;
+}
+.coachLine {
+  flex-wrap: wrap;
+}
+#coach :is(select, input[type="search"], textarea) {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 9px;
+  border-radius: 7px;
+  font: 15px Inter;
+  min-width: 0;
+  max-width: 100%;
+}
+#coach input[type="search"] {
+  flex: 1;
+}
+#coach textarea {
+  width: 100%;
+  height: 38vh;
+  resize: vertical;
+  font: 14px/1.6 var(--mono);
+  white-space: pre;
+}
+#coach .coachLine button:last-child.primary {
+  margin-left: auto;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+.catalog,
+.candidates {
+  overflow: auto;
+  max-height: 44vh;
+  overscroll-behavior: contain;
+}
+.catalog button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  padding: 10px;
+  gap: 14px;
+}
+.catalog code {
+  color: var(--accent);
+  min-width: 45px;
+}
+.catalog .chosen {
+  background: var(--blush);
+}
+.lesson {
+  background: var(--soft);
+  padding: 16px 20px;
+  border-radius: 9px;
+  border-top: 3px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+.lesson h3 {
+  font:
+    620 22px Fraunces,
+    serif;
+  margin: 4px 0 12px;
+}
+.lesson > code {
+  color: var(--violet);
+  font-size: 17px !important;
+}
+.positive {
+  color: var(--teal);
+  font-weight: 600;
+}
+.candidates {
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.candidate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 105px 125px;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  padding: 10px 0;
+}
+.candidate + .candidate {
+  border-top: 1px dashed var(--line);
+}
+.candidate small {
+  display: block;
+}
+.candidate label {
+  cursor: pointer;
+}
+.candidate input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.candidate:has(:checked) {
+  background: var(--soft);
+}
+@media (max-width: 620px) {
+  #coachBody {
+    padding: 12px;
+  }
+  #coachBar button {
+    padding: 6px 4px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #coachBar svg {
+    display: none;
+  }
+  .shelf {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .catalog {
+    max-height: 24vh;
+  }
+  .candidate {
+    grid-template-columns: 1fr 120px;
+  }
+  .candidate label {
+    grid-column: 1/-1;
+  }
+  .lesson {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  #coach input[type="search"] {
+    flex-basis: 100%;
+  }
+}
+#coach .coachLine select {
+  width: auto;
+}
+#coach .candidate label {
+  display: flex;
+}
+#coach .candidate input {
+  width: 18px;
+}
+#coach .candidate small {
+  color: var(--muted);
+}
+#coach .headings {
+  position: sticky;
+  top: 0;
+  background: var(--white);
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  #coach .headings strong:first-child {
+    display: none;
+  }
+}

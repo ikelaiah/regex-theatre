@@ -4,6 +4,14 @@ Open [regex-theatre.html](regex-theatre.html) in a modern browser with JavaScrip
 
 Enter a JavaScript pattern without delimiters. Use the flags dropdown to change matching behavior. Select a row in **Pattern breakdown** to select the corresponding source. Expand matches to inspect numbered or named captures. Positions are zero-based UTF-16 offsets with an exclusive end. The app uses the indices flag internally for every run. Examples replace both editors. The email and date patterns illustrate syntax and do not validate addresses or calendar dates.
 
+## Pattern tools
+
+- **Linter** checks the syntax tree for suspicious ranges, duplicate class members, misplaced anchors, repetition, capture and performance issues. Select a highlighted range or choose **Try in Compare** to stage an edit in Pattern B. Try `^[A-z]+$` against `a_b`. Review matches and captures before swapping patterns. The first 30 hints are shown. A clean report cannot guarantee correctness or speed.
+- **Builder** inserts a token at the cursor. Select text first to wrap it in a group, class, lookaround or quantified group. Unicode properties enable `u` when neither Unicode flag is active.
+- **Reference** searches examples, flags and pitfalls. Select an entry to inspect two sample inputs. **Try it** loads the example after confirmation.
+- **Test Suite → Generate cases** samples up to 32 inputs of at most 256 UTF-16 units in a worker with a 750 ms execution limit. Review the observed matches and select the expected outcomes before adding cases. Sampling can miss valid paths, particularly for assertions, Unicode sets and long repetitions.
+- **Code** creates JavaScript or TypeScript snippets for matching, whole-input validation, captures, finding all matches, replacement and Node unit tests. The test export includes suite data. Other exports include your current test string. Check for sensitive text before copying. Exported programs run outside the app’s time and match limits.
+
 ## Replace
 
 Choose **Replace → Try a name swap**. The test string highlights each original match. The output highlights the replacement text. Edit the replacement, insert a token at the cursor, or clear the field to delete matches. Enable `g` to replace all occurrences. **Copy output** copies plain text.

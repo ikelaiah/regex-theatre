@@ -1,3 +1,4 @@
+import { createCoach } from "./coach";
 import { createWorkspace } from "./workspace";
 import "./workspace.css";
 import { createPlayer } from "./player";
@@ -307,7 +308,9 @@ $("#expand").onclick = () => {
 let cancelMatch: (() => void) | undefined, delay: number;
 const player = createPlayer();
 const workspace = createWorkspace(pattern, subject, () => active, load, info);
+const coach = createCoach(workspace, load, flags);
 function update() {
+  coach.reset();
   workspace.refresh();
   player.diagram.reset();
   player.inspector.reset(active);
@@ -339,6 +342,7 @@ function update() {
   $("#expand").hidden = true;
   sync();
   function fail(msg: string) {
+    coach.fail();
     $("#error").textContent = msg;
     player.diagram.error();
     player.inspector.fail(msg);
@@ -361,6 +365,7 @@ function update() {
       },
       ({ data }) => {
         if (data.findings) {
+          coach.show(data.hints);
           player.diagram.load(data.diagram);
           player.inspector.findings(data.findings);
           return;
@@ -425,32 +430,6 @@ $("#privacy").onclick = () =>
     "Local only",
     "Matching happens in this browser. Regex Theatre never sends or automatically saves your inputs. Export JSON writes the pattern, flags and test cases to a file you choose to download. Download offline saves a clean copy of the app.\n\nThe browser, extensions and clipboard are outside the app’s control. Clear sensitive inputs before leaving.",
   );
-$("#reference").onclick = () => {
-  info(
-    "Quick reference",
-    "JavaScript · Enter the pattern without surrounding slashes. Click a breakdown row to select its token. Ranges use zero-based UTF-16 offsets, excluding the end.\n\n",
-  );
-  for (const [key, label] of Object.entries({
-    "\\d  \\w  \\s": "Digit, word character, whitespace",
-    "[a-z]": "Lowercase ASCII letter",
-    "^  $": "Start and end",
-    "*  +  ?": "Zero or more, one or more, optional",
-    "{n,m}": "Between n and m repetitions",
-    "(…)  (?:…)": "Capture, group without capturing",
-    "a|b": "Either a or b",
-    "(?=…)": "Positive lookahead",
-    "(?!…)": "Negative lookahead",
-    "(?<=…)": "Positive lookbehind",
-    "(?<!…)": "Negative lookbehind",
-    "\\k<name>": "Repeat a named capture",
-    "\\1": "Repeat the first capture",
-    ...flags,
-  })) {
-    const row = element("div", "", "token");
-    row.append(element("code", key, "purple"), label);
-    $("article").append(row);
-  }
-};
 function theme(dark: boolean) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   $("#theme").innerHTML = dark

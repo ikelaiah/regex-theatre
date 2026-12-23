@@ -137,6 +137,19 @@
           </button>
         </div>
         <div role="alert" id="error"></div>
+        <div id="coachBar">
+          <button
+            id="lintToggle"
+            aria-expanded="false"
+            aria-controls="lintList"
+          >
+            <i data-lucide="scan-search"></i>Linter <span id="lintCount"></span>
+          </button>
+          <button id="builder"><i data-lucide="plus"></i>Builder</button>
+          <button id="library"><i data-lucide="book-open"></i>Reference</button>
+          <button id="exportCode"><i data-lucide="copy"></i>Code</button>
+        </div>
+        <div hidden id="lintList"></div>
       </section>
       <section class="rail">
         <div class="railHead">
@@ -274,6 +287,7 @@
         <div class="workPad">
           <div class="workLine">
             <strong id="suiteStatus" role="status"></strong
+            ><button id="generate">Generate cases</button
             ><button id="suiteSample">Try an order ID example</button>
           </div>
           <div class="fine">
@@ -496,6 +510,15 @@
         <button aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <article></article>
+    </dialog>
+    <dialog class="work" id="coach" aria-labelledby="coachTitle">
+      <div class="workHead">
+        <h2 id="coachTitle"></h2>
+        <button id="closeCoach" aria-label="Close tool">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="coachBody"></div>
     </dialog>
     <script type="module" src="/main.ts"></script>
   </body>

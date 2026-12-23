@@ -586,5 +586,36 @@ export function createWorkspace(
       if (comparing) compareRun();
     }, 180);
   }
-  return { refresh };
+  return {
+    refresh,
+    suite: (): Suite => ({
+      version: 1,
+      pattern: pattern.value,
+      flags: flags(),
+      cases: rows,
+    }),
+    append(extra: Case[]) {
+      const first = rows.length;
+      rows.push(...extra.slice(0, maxCases - first));
+      redraw();
+      focusRow(first);
+    },
+    investigate() {
+      setMode("investigate");
+    },
+    preview(value: string) {
+      if (
+        !compare.hidden &&
+        other.value !== pattern.value &&
+        other.value !== value &&
+        !confirm("Replace the current Pattern B with this suggestion?")
+      )
+        return;
+      if (mode === "replace") setMode("investigate");
+      other.value = value;
+      options.value = flags();
+      toggle(true);
+      compare.scrollIntoView({ block: "nearest" });
+    },
+  };
 }

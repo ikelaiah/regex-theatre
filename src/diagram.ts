@@ -220,8 +220,42 @@ export function createDiagram(select: (r: Range) => void) {
     fit = true;
     draw();
   };
+  const rail = toggle.closest<HTMLElement>(".rail")!;
+  const expanded = document.createElement("dialog");
+  expanded.id = "expandedDiagram";
+  expanded.setAttribute("aria-label", "Expanded railroad diagram");
+  const anchor = document.createComment("Diagram position");
+  rail.before(anchor);
+  expanded.onkeydown = (event) => {
+    if (event.key !== "Tab") return;
+    const targets = Array.from(
+      rail.querySelectorAll<HTMLElement | SVGElement>(
+        'button:enabled,[tabindex="0"]',
+      ),
+    ).filter((el) => el.getClientRects().length);
+    const first = targets[0],
+      last = targets.at(-1);
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  };
+  expanded.oncancel = (event) => {
+    event.preventDefault();
+    enlarge();
+  };
   function enlarge() {
-    const on = get("large").closest(".rail")!.classList.toggle("large");
+    const on = rail.classList.toggle("large");
+    if (on) {
+      document.body.append(expanded);
+      expanded.append(rail);
+      expanded.showModal();
+    } else {
+      expanded.close();
+      anchor.after(rail);
+      expanded.remove();
+    }
+    get("large").focus({ preventScroll: true });
     get("large").setAttribute("aria-pressed", String(on));
     get("large").setAttribute(
       "aria-label",
@@ -231,13 +265,7 @@ export function createDiagram(select: (r: Range) => void) {
     draw();
   }
   get("large").onclick = enlarge;
-  document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "Escape" &&
-      get("large").getAttribute("aria-pressed") === "true"
-    )
-      enlarge();
-  });
+
   let drag: { x: number; y: number; left: number; top: number } | undefined;
   view.onpointerdown = (e) => {
     if (e.pointerType === "touch" || (e.target as Element).closest(".stop"))

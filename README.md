@@ -2,15 +2,27 @@
 
 Open [regex-theatre.html](regex-theatre.html) in a modern browser with JavaScript enabled. The file works offline and contains the fonts, parser, icons and worker. For a static website, serve the same file as index.html.
 
-Enter a JavaScript pattern without delimiters. Use the flags dropdown to change matching behavior. Select a row in **Pattern breakdown** to select the corresponding source. Expand matches to inspect numbered or named captures. Positions are zero-based UTF-16 offsets with an exclusive end. The app uses the indices flag internally for every run. Examples replace both editors. The email and date patterns illustrate syntax and do not validate addresses or calendar dates.
+Enter a JavaScript pattern without delimiters. Use the flags dropdown to change matching behavior. Select a row in **Pattern breakdown** to select the corresponding source. Expand matches to inspect numbered or named captures. Positions are zero-based UTF-16 offsets with an exclusive end. The app uses the indices flag internally for every run. Search Examples by name or learning goal. Loading a sample replaces both editors. Use **Restore previous work** to return to your draft, including flags, replacement, comparison and cases. **Undo restore** switches back. Browsing samples without editing keeps the original draft. Use **Copy previous** to copy the most recent draft that differs from the current editors without switching. Select **Why does ID-12 fail?** in Examples for a guided mismatch. Expand long runs of literal characters to inspect individual tokens. **Undo clear** restores a cleared test string until you edit it again. Select **Trace pattern** on the stage to open the player at the current expression. The email and date patterns illustrate syntax and do not validate addresses or calendar dates.
+
+## Draft history
+
+Open **History → Keep current draft** before experimenting. Loading an example also keeps the work you leave, and browsing unedited examples preserves the original draft. History holds up to ten versions in this tab. If it fills up, you can cancel or approve removing the oldest draft. **Discard** asks before deleting a version.
+
+- **Copy** copies that draft’s pattern, flags, test string, replacement, comparison and cases as JSON. It leaves the active editors and Trace position alone. Choose **View all fields** to see all fields.
+- **Restore** opens the selected version and puts the current one at the front of the list. **Undo restore** switches back.
+- Reloading or closing the tab clears all drafts. Use **History → Export draft** to download the current work as a local JSON file. This includes the entire test string, replacement, comparison pattern and flags, pattern A and flags, and all test cases with their expectations. Keep sensitive files private.
+- Use **History → Import draft** to choose a JSON file or paste copied JSON and select **Review JSON**. Select **Restore full draft** to apply all fields. The work you leave remains available through **Restore previous work**. Canceling or rejecting an invalid file leaves the editors alone.
+- The version 1 draft format accepts earlier copies from Regex Theatre. History also recognizes suite-only files or pasted suites. Unfinished comparison flags are preserved and comparison pauses until you correct them. Draft files can be up to 16 MB. Drafts contain the editor data, excluding history, playback position and theme.
+
+After you edit a draft, the browser can warn before a refresh, navigation or tab close. This includes work behind **Restore previous work**. The browser controls the prompt and may suppress it, especially on mobile. Drafts are never written to browser storage. Export JSON covers the suite, pattern and flags only. Use **Export draft** to keep all editor data.
 
 ## Pattern tools
 
-- **Linter** checks the syntax tree for suspicious ranges, duplicate class members, misplaced anchors, repetition, capture and performance issues. Select a highlighted range or choose **Try in Compare** to stage an edit in Pattern B. Try `^[A-z]+$` against `a_b`. Review matches and captures before swapping patterns. The first 30 hints are shown. A clean report cannot guarantee correctness or speed.
-- **Builder** inserts a token at the cursor. Select text first to wrap it in a group, class, lookaround or quantified group. Unicode properties enable `u` when neither Unicode flag is active.
-- **Reference** searches examples, flags and pitfalls. Select an entry to inspect two sample inputs. **Try it** loads the example after confirmation.
-- **Test Suite → Generate cases** samples up to 32 inputs of at most 256 UTF-16 units in a worker with a 750 ms execution limit. Review the observed matches and select the expected outcomes before adding cases. Sampling can miss valid paths, particularly for assertions, Unicode sets and long repetitions.
-- **Code** creates JavaScript or TypeScript snippets for matching, whole-input validation, captures, finding all matches, replacement and Node unit tests. The test export includes suite data. Other exports include your current test string. Check for sensitive text before copying. Exported programs run outside the app’s time and match limits.
+- **Linter** checks the syntax tree for suspicious ranges, duplicate class members, misplaced anchors, repetition, capture and performance issues. Select a highlighted range or choose **Try in Compare** to stage an edit in Pattern B. Try `^[A-z]+$` against `a_b`. Review matches and captures before swapping patterns. Shared advice is grouped once with separate locations and actions. The first 30 hints are shown. A clean report cannot guarantee correctness or speed.
+- **Tools → Pattern builder** and **Reference** preview a token when selected. Builder highlights the proposed change in the full expression before insertion. Use ↑ or ↓ to browse, then Tab to reach **Insert** at the cursor. Select text first to wrap it in a group, class, lookaround or quantified group. Unicode properties enable `u` when neither Unicode flag is active.
+- **Tools → Reference** searches examples, flags and pitfalls. Select an entry to inspect two sample inputs. **Try it** loads the example after confirmation.
+- **Test Suite → Generate cases** samples up to 32 inputs of at most 256 UTF-16 units in a worker with a 750 ms execution limit. Filter by the observed result, use **Select visible** to pick all filtered rows that fit, and review expected outcomes before adding cases. Filters keep selections across groups. **Clear all** clears the selection. Sampling can miss valid paths, particularly for assertions, Unicode sets and long repetitions.
+- **Tools → Export code** creates JavaScript or TypeScript snippets for matching, whole-input validation, captures, finding all matches, replacement and Node unit tests. The test export includes suite data. Other exports include your current test string. Check for sensitive text before copying. Exported programs run outside the app’s time and match limits.
 
 ## Replace
 
@@ -18,9 +30,11 @@ Choose **Replace → Try a name swap**. The test string highlights each original
 
 Substitutions follow JavaScript string replacement rules. For example, `$&` inserts the full match, `$1` inserts capture 1, `$<first>` inserts the named capture and `$$` inserts a dollar sign. Line breaks are literal. The app never evaluates a replacement as code. It checks the expansion size before verifying the preview against native `String.replace`. The replacement accepts up to 4,096 UTF-16 code units. The preview stops at 250,000 output units or the match collection limit.
 
+Replacement preview explains references to absent capture groups. JavaScript may keep a token as literal text or substitute an empty string.
+
 ## Test Suite
 
-Try **Test Suite → Try an order ID example**. The last case intentionally fails. Choose **Investigate** on that row to see why, or **Trace** to follow the attempt. Return to Test Suite and change `{4}` to `{4,5}` in the expression. All six cases should pass.
+Try **Test Suite → Try an order ID example**. The last case intentionally fails. Choose **Jump to first failure** to reach it. Choose **Investigate** on that row to see why, or **Trace** to follow the attempt. Choose **Return to suite** to restore the original test string and focus the same case. If you edit the borrowed input, your edit stays active and the previous input is available in History. Change `{4}` to `{4,5}` in the expression. All six cases should pass.
 
 | Expectation | What passes |
 | --- | --- |
@@ -30,15 +44,15 @@ Try **Test Suite → Try an order ID example**. The last case intentionally fail
 | Match count | The number of matches equals the expected whole number. Use `g` to search for more than one. |
 | Capture | The first match has the specified numbered or named group with the exact expected text. An unmatched group differs from an empty string. |
 
-Use **Add case** or **Add current test string** to build a suite. Each case has its own input. Edits rerun the suite using the shared pattern and flags. A case with incomplete counts does not pass. A worker timeout stops the batch. Suites support up to 100 cases with 10,000 UTF-16 units each for input and expected text.
+Use **Add case** or **Add current test string** to build a suite. Each case has its own input. **Undo removal** restores a deleted row and its expectation in place, until the suite is replaced or the tab closes. Edits rerun the suite using the shared pattern and flags. Switching expectation types preserves the text you entered for each type while editing the case. JSON exports include only the active expectation. A case with incomplete counts does not pass. A worker timeout stops the batch. Suites support up to 100 cases with 10,000 UTF-16 units each for input and expected text.
 
-**Export JSON** explicitly downloads a local file containing pattern A, its flags and the cases. **Import JSON** accepts version 1 suite files up to 2 MB and validates them before replacing the suite. The app never automatically saves edits. Keep exported files private if the inputs are sensitive.
+**Export JSON** explicitly downloads a local file containing pattern A, its flags and the cases. **Import JSON** accepts version 1 suite files up to 2 MB and validates them before replacing the suite. For full drafts, choose **Restore full draft** or **Suite only**. Suite only leaves the current test string, comparison and replacement unchanged. The app never automatically saves edits. Keep exported files private if the inputs are sensitive.
 
 ## Compare
 
-Choose **Compare** in Investigate or Test Suite, or **Compare with another expression** in Performance. The shared editor is pattern A. Enter pattern B and its flags separately. **Try a date example** shows how changing the separator changes match positions and captures. **Swap A and B** makes the second pattern available for investigation.
+Choose **Compare** in Investigate or Test Suite, or **Compare with another expression** in Performance. The shared editor is pattern A. Enter pattern B and its flags separately. **Try a date example** shows how changing the separator changes match positions and captures. **Swap A and B** exchanges the patterns and flags. In Test Suite, choose **Investigate A**, **Trace A**, **Investigate B** or **Trace B** under the corresponding outcome. Inspection shows the active expression, case number, expectation and original result. **Return to suite** keeps edits on the chosen side, reopens Compare and refocuses the same case. On phones, copy actions are in History during inspection. Use the pinned **Suite tools** shortcut to return to export and generation controls.
 
-The test string drives the match, capture and simulated step metrics. Up to 50 differences are listed with zero-based, end-exclusive offsets. In Test Suite, both patterns also run against all cases. Case pass totals describe the suite separately from the single test string. Agreement on sampled inputs does not establish equivalence.
+Staging a Linter suggestion over a different comparison asks before saving it in History and replacing it, even if Compare is closed. The test string drives the match, capture and simulated step metrics. Up to 50 differences are listed with zero-based, end-exclusive offsets. In Test Suite, both patterns also run against all cases. Case pass totals describe the suite separately from the single test string. Agreement on sampled inputs does not establish equivalence.
 
 ## Interactive railroad diagrams
 
@@ -54,13 +68,17 @@ The structural view works independently of playback and can remain available whe
 
 Try **Examples → Wrong date separator**. When a valid pattern has no matches, **Matches** explains the failed check on a simulated path that consumed the most input. The preview marks the accepted prefix and failure position. **Highlight token** selects the pattern fragment. **View in Trace** opens the corresponding step. Expand **Other possible causes** when several checks could explain the result.
 
-When other matches exist, try **Examples → Missing digits**. Select `ID-12` in the test string and choose **Explain selection**. The check starts exactly at the selected position, keeping the entire input available to anchors, boundaries and lookarounds. A match can end before or after the selection. This focused check can also find a match skipped by a non-global or non-overlapping search. Its trace is labeled **Selection simulation**. Leave Trace and reopen it to resume whole-input analysis.
+When other matches exist, try **Examples → Missing digits**. It automatically explains why `ID-12` fails. For other inputs, select text and choose **Explain selection**. The check starts exactly at the selected position, keeping the entire input available to anchors, boundaries and lookarounds. A match can end before or after the selection. This focused check can also find a match skipped by a non-global or non-overlapping search. Its trace is labeled **Selection simulation**. Leave Trace and reopen it to resume whole-input analysis.
 
 Explanations describe a simulated attempt, and flag hints depend on what you intended. The app never edits your pattern automatically. When a worker times out or a trace exceeds its limits, **Incomplete analysis** links to Performance.
 
 ## Walk through a match
 
 Select **Examples → Greedy backtracking**, open **Trace**, then choose **Next backtrack**. In `a+ab` against `aaab`, the greedy `a+` takes all three a characters. The next literal a fails at b. Returning the third a lets the final `ab` succeed.
+
+**Next match** pauses at the next successful match in the current trace. It is disabled when no further match exists. Restart or scrub backward to revisit earlier matches. Positions start at zero. The highlighted range covers the matched characters and the cursor shows the engine position.
+
+Use **Expand pattern** for a wrapping editor. Changes apply immediately. An ellipsis in the match count means checking is in progress. A dash means the pattern is empty or could not run. A zero means the pattern ran and found no matches.
 
 Use play, pause, restart, speed, the step buttons or the timeline to explore. Focus the timeline and press the arrow keys for single steps or Home and End to jump. Select a token in the breakdown to visit its first recorded step when available. **Technical details** shows positions and captures. The square at the end of the strip marks the end of input. Editing either field cancels playback.
 
@@ -86,7 +104,7 @@ Some findings offer **Compare patterns**. This runs a suggested alternative on t
 
 ## Privacy and limits
 
-The production file makes no external requests and writes no application storage. Download offline saves a clean copy. Copy expression and Copy output write to the system clipboard on request. Export JSON saves only the suite data described above. Browser features, extensions, clipboard history and device backups have their own privacy settings. Use a trusted offline browser for sensitive text.
+The production file makes no external requests and writes no application storage. Download app saves a clean copy without edits. Copy current work copies JSON with the expression, flags, subject, replacement, comparison and suite cases. Keep that text somewhere safe to refer to later. Import draft restores all copied fields. Copy expression and Copy output write to the system clipboard on request. Export JSON saves only the suite data described above. Browser features, extensions, clipboard history and device backups have their own privacy settings. Use a trusted offline browser for sensitive text.
 
 Each worker has up to 5 seconds to start before it receives any input. The 750 ms execution limit starts when the browser sends the request to the ready worker. This applies separately to matching, diagnosis, tracing and each Performance Inspector operation. This helps with catastrophic backtracking but cannot guarantee a strict memory limit. Inputs accept up to 4,096 pattern and 100,000 subject UTF-16 code units. Output is capped at 500 matches or 10,000 ranges. Long captures are truncated for display. Syntax support depends on the browser and regexpp.
 

@@ -47,8 +47,12 @@
         <button id="privacy" aria-label="Local only">
           <i data-lucide="shield-check"></i><span>Local only</span>
         </button>
-        <button id="download" aria-label="Download offline">
-          <i data-lucide="download"></i><span>Download offline</span>
+        <button
+          id="download"
+          aria-label="Download app"
+          title="Download a clean offline app without your work"
+        >
+          <i data-lucide="download"></i><span>Download app</span>
         </button>
         <button id="theme" aria-label="Toggle theme"></button>
       </nav>
@@ -98,13 +102,39 @@
             />
             <path d="M92 12l-5-5m17 5 5-5M92 24l-5 5m17-5 5 5" />
           </svg>
+          <button
+            id="expandPattern"
+            aria-haspopup="dialog"
+            aria-label="Expand pattern"
+            title="Expand pattern"
+          >
+            <i data-lucide="maximize"></i>
+          </button>
           <div class="popup">
-            <button class="outline" id="examples" aria-expanded="false">
-              <i data-lucide="layers"></i>Examples<i
-                data-lucide="chevron-down"
-              ></i>
+            <button
+              class="outline"
+              id="examples"
+              aria-controls="samples"
+              aria-expanded="false"
+            >
+              <i data-lucide="layers"></i
+              ><span>Examples <span>&amp; lessons</span></span
+              ><i data-lucide="chevron-down"></i>
             </button>
-            <div hidden class="menu" id="samples"></div>
+            <div hidden class="menu" id="samples">
+              <input
+                type="search"
+                id="sampleSearch"
+                aria-label="Search examples"
+                placeholder="Search examples"
+                autocomplete="off"
+              />
+              <button id="tryLesson">Why does ID-12 fail?</button>
+              <div id="sampleList"></div>
+              <p id="noSamples" role="status" hidden>
+                No examples found. Try “date” or “words”.
+              </p>
+            </div>
           </div>
         </div>
         <div class="bar">
@@ -136,6 +166,9 @@
             <i data-lucide="copy"></i>
           </button>
         </div>
+        <button id="overflowHint" hidden>
+          Pattern continues offscreen · Expand
+        </button>
         <div role="alert" id="error"></div>
         <div id="coachBar">
           <button
@@ -145,9 +178,50 @@
           >
             <i data-lucide="scan-search"></i>Linter <span id="lintCount"></span>
           </button>
-          <button id="builder"><i data-lucide="plus"></i>Builder</button>
-          <button id="library"><i data-lucide="book-open"></i>Reference</button>
-          <button id="exportCode"><i data-lucide="copy"></i>Code</button>
+          <button
+            id="historyButton"
+            aria-haspopup="dialog"
+            aria-controls="draftHistory"
+          >
+            History<span id="historyCount"></span>
+          </button>
+          <div class="popup">
+            <button
+              id="toolsToggle"
+              aria-expanded="false"
+              aria-controls="toolsList"
+            >
+              Tools <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="menu" id="toolsList" hidden>
+              <button id="builder">
+                <i data-lucide="plus"></i>Pattern builder
+              </button>
+              <button id="library">
+                <i data-lucide="book-open"></i>Reference
+              </button>
+              <button id="exportCode">
+                <i data-lucide="copy"></i>Export code
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="draftBar" hidden>
+          <div id="draftNotice" role="status">
+            <span id="draftMessage"></span>
+            <small>App download excludes edits.</small>
+          </div>
+          <div id="draftControls">
+            <div id="recovery" hidden>
+              <button id="restore">
+                <i data-lucide="undo-2"></i><span>Restore previous work</span>
+              </button>
+              <button id="copyPrevious">Copy previous</button>
+            </div>
+
+            <button id="copyWork">Copy current work</button>
+          </div>
+          <div id="copyStatus" role="status"></div>
         </div>
         <div hidden id="lintList"></div>
       </section>
@@ -162,7 +236,10 @@
               data-lucide="chevron-down"
             ></i>
           </button>
-          <div class="language"><b>JS</b> JavaScript</div>
+          <div class="language">JavaScript</div>
+          <button id="openTrace" aria-controls="trace">
+            <i data-lucide="play"></i>Trace pattern
+          </button>
           <div id="railTools" hidden>
             <button id="follow" aria-pressed="false">
               <i data-lucide="route"></i>Follow Trace
@@ -233,6 +310,10 @@
           </button>
         </div>
         <div class="workPad">
+          <p id="suiteContext" class="fine" hidden>
+            The date example changes both patterns and the metrics text. Your
+            existing cases stay in the suite and run against both patterns.
+          </p>
           <div class="pair">
             <label>Pattern A · editor above<code id="patternA"></code></label
             ><label
@@ -241,7 +322,10 @@
                 maxlength="4096"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="Enter a second pattern" /></label
+                placeholder="Enter a second pattern" /><code
+                id="fullB"
+                hidden
+              ></code></label
             ><label
               >Flags B<input
                 id="flagsB"
@@ -260,8 +344,16 @@
               spellcheck="false"
             ></textarea>
           </label>
-          <div id="comparisonCases" hidden></div>
+
           <div id="comparisonReport" role="status"></div>
+          <button
+            id="showReport"
+            aria-controls="comparisonReport"
+            aria-expanded="false"
+            hidden
+          >
+            Show full comparison
+          </button>
           <div class="workLine">
             <span
               >Metrics use the test string. Steps and backtracks are
@@ -285,9 +377,13 @@
           </button>
         </div>
         <div class="workPad">
+          <div id="comparisonCases" class="workLine">
+            <strong id="suiteStatus" role="status"></strong>
+            <button id="firstFailure" hidden>Jump to first failure</button>
+            <button id="suiteTop">Suite tools</button>
+          </div>
           <div class="workLine">
-            <strong id="suiteStatus" role="status"></strong
-            ><button id="generate">Generate cases</button
+            <button id="generate">Generate cases</button
             ><button id="suiteSample">Try an order ID example</button>
           </div>
           <div class="fine">
@@ -295,6 +391,10 @@
             first match. Use <code>g</code> to count all matches.
           </div>
           <div id="fileMessage" role="alert"></div>
+          <div id="undoRow" hidden>
+            <span id="removedLabel" role="status"></span
+            ><button id="undoRemoval">Undo removal</button>
+          </div>
           <div id="cases"></div>
           <div class="workLine">
             <button class="primary" id="addCase">
@@ -314,6 +414,7 @@
               <h2>
                 <label for="subject">Test string</label>
               </h2>
+
               <button
                 id="explain"
                 hidden
@@ -322,6 +423,7 @@
                 Explain selection
               </button>
               <small id="length"></small
+              ><button hidden id="undoClear">Undo clear</button
               ><button
                 id="clear"
                 title="Clear test string"
@@ -329,6 +431,12 @@
               >
                 <i data-lucide="trash-2"></i>
               </button>
+            </div>
+            <div id="caseContext" hidden>
+              <button id="returnSuite">Return to suite</button>
+              <strong id="caseTitle"></strong>
+              <code id="casePattern"></code>
+              <span id="caseDetails"></span>
             </div>
             <div class="test">
               <div id="lines" aria-hidden="true"></div>
@@ -367,6 +475,7 @@
                   <i data-lucide="copy"></i>Copy output
                 </button>
               </div>
+              <p id="replacementNote" role="status" hidden></p>
               <pre
                 id="output"
                 aria-label="Replacement output"
@@ -426,6 +535,51 @@
             <div id="trace" role="tabpanel" aria-labelledby="traceTab" hidden>
               <p id="notice" role="status"></p>
               <div id="player" hidden>
+                <div class="transport" role="group" aria-label="Playback">
+                  <button id="restart" title="Restart" aria-label="Restart">
+                    <i data-lucide="rotate-ccw"></i>
+                  </button>
+                  <button
+                    id="prev"
+                    title="Previous step (Left arrow)"
+                    aria-keyshortcuts="ArrowLeft"
+                    aria-label="Previous step"
+                  >
+                    <i data-lucide="step-back"></i>
+                  </button>
+                  <button id="play" title="Play" aria-label="Play">
+                    <i data-lucide="play"></i><i data-lucide="pause"></i>
+                  </button>
+                  <button
+                    id="next"
+                    title="Next step (Right arrow)"
+                    aria-keyshortcuts="ArrowRight"
+                    aria-label="Next step"
+                  >
+                    <i data-lucide="step-forward"></i>
+                  </button>
+                  <select id="speed" aria-label="Playback speed">
+                    <option value=".5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                  </select>
+                  <div
+                    class="traceJumps"
+                    role="group"
+                    aria-label="Jump to event"
+                  >
+                    <button
+                      id="nextMatch"
+                      title="Jump to the next successful match"
+                    >
+                      <i data-lucide="scan-search"></i>Next match
+                    </button>
+                    <button id="jump" title="Next backtrack">
+                      <i data-lucide="undo-2"></i>Next backtrack
+                    </button>
+                  </div>
+                </div>
                 <div class="readout">
                   <b id="event"></b><code id="fragment"></code
                   ><small id="position"></small>
@@ -443,39 +597,13 @@
                   id="timeline"
                   aria-label="Trace step"
                 />
-                <div class="transport">
-                  <button id="restart" title="Restart" aria-label="Restart">
-                    <i data-lucide="rotate-ccw"></i>
-                  </button>
-                  <button
-                    id="prev"
-                    title="Previous step"
-                    aria-label="Previous step"
-                  >
-                    <i data-lucide="step-back"></i>
-                  </button>
-                  <button id="play" title="Play" aria-label="Play">
-                    <i data-lucide="play"></i><i data-lucide="pause"></i>
-                  </button>
-                  <button id="next" title="Next step" aria-label="Next step">
-                    <i data-lucide="step-forward"></i>
-                  </button>
-                  <select id="speed" aria-label="Playback speed">
-                    <option value=".5">0.5×</option>
-                    <option value="1" selected>1×</option>
-                    <option value="2">2×</option>
-                    <option value="4">4×</option>
-                  </select>
-                  <button id="jump" title="Next backtrack">
-                    <i data-lucide="undo-2"></i>Next backtrack
-                  </button>
-                </div>
                 <details id="technical">
                   <summary>Technical details</summary>
                   <div id="metrics"></div>
-                  Simulated steps follow JavaScript matching rules. The browser
-                  may optimize the actual execution. Offsets count UTF-16 code
-                  units.
+                  Use the left and right arrow keys in the player to step
+                  through the trace. Simulated steps follow JavaScript matching
+                  rules. The browser may optimize the actual execution. Offsets
+                  count UTF-16 code units.
                 </details>
               </div>
             </div>
@@ -497,7 +625,7 @@
           <div class="heading">
             <h2>Pattern breakdown</h2>
             <button id="reference">
-              <i data-lucide="book-open"></i>Quick reference
+              <i data-lucide="book-open"></i>Reference
             </button>
           </div>
           <div id="tokens"></div>
@@ -519,6 +647,90 @@
         </button>
       </div>
       <div id="coachBody"></div>
+    </dialog>
+    <dialog id="draftHistory" aria-labelledby="historyTitle">
+      <div class="heading">
+        <h2 id="historyTitle">Draft history</h2>
+        <button id="closeHistory">Done</button>
+      </div>
+      <div class="historyIntro">
+        <p>
+          History clears on refresh or close. Export includes both patterns,
+          flags, test string, replacement and cases.
+        </p>
+        <div class="draftTransfer">
+          <button id="copyInspection" hidden>Copy current work</button
+          ><button id="exportDraft">Export draft</button>
+          <button id="importDraft">Import draft</button>
+        </div>
+        <div>
+          <button id="keepDraft">Keep in this tab</button
+          ><span id="capacity"></span>
+        </div>
+        <div role="status" id="historyStatus"></div>
+      </div>
+      <ol id="draftList"></ol>
+    </dialog>
+    <dialog id="draftImport" aria-labelledby="importTitle">
+      <div class="heading">
+        <h2 id="importTitle">Import draft</h2>
+        <button id="cancelImport">Cancel</button>
+      </div>
+      <div class="importBody">
+        <div id="importSource">
+          <button id="chooseDraft" class="outline">Choose JSON file</button>
+          <input
+            type="file"
+            id="draftFile"
+            accept=".json,application/json"
+            hidden
+          />
+          <label for="draftText">Or paste draft or suite JSON</label>
+          <textarea
+            id="draftText"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            autocapitalize="none"
+            rows="5"
+          ></textarea>
+          <p>
+            Drafts up to 16 MB. Suites up to 2 MB. Files stay in this browser.
+          </p>
+        </div>
+        <div id="importReview" hidden>
+          <p id="importSummary"></p>
+          <dl id="importFields"></dl>
+          <p id="importScope"></p>
+        </div>
+        <div id="importError" role="alert"></div>
+        <div class="importActions">
+          <button id="backImport" hidden>Back</button>
+          <button id="onlySuite" hidden>Suite only</button>
+          <button id="reviewJSON">Review JSON</button>
+          <button id="confirmImport" hidden>Restore full draft</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="patternDialog" aria-labelledby="expandedTitle">
+      <div class="heading">
+        <h2 id="expandedTitle">Edit pattern</h2>
+        <button id="donePattern">Done</button>
+      </div>
+      <div class="patternPad">
+        <label for="wholePattern">JavaScript expression without slashes</label>
+        <textarea
+          id="wholePattern"
+          rows="6"
+          maxlength="4096"
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          autocapitalize="none"
+        ></textarea>
+        <small>Text wraps automatically. Edits apply as you type.</small>
+        <div role="status" id="wideError"></div>
+      </div>
     </dialog>
     <script type="module" src="/main.ts"></script>
   </body>

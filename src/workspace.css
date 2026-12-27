@@ -390,3 +390,153 @@ main .rail {
     order: 2;
   }
 }
+#suiteStatus,
+#comparisonCases {
+  color: var(--muted);
+}
+:is(#suiteStatus, #comparisonCases)[data-state="warning"],
+#returnSuite {
+  color: var(--accent);
+}
+:is(#suiteStatus, #comparisonCases)[data-state="pass"] {
+  color: var(--teal);
+}
+#undoRow {
+  padding: 6px 8px;
+  background: var(--blush);
+  border-radius: 8px;
+  font-size: 14px;
+}
+#returnSuite {
+  margin: 0 12px 6px;
+  min-height: 44px;
+  background: var(--blush);
+}
+#fullB {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 10rem;
+  overflow: auto;
+  color: var(--ink);
+}
+#comparisonReport.expanded {
+  max-height: none;
+}
+#comparisonReport.warning {
+  color: var(--accent);
+}
+#suiteContext {
+  margin: 0 0 14px;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .caseActions button,
+  .work button {
+    min-height: 44px;
+  }
+}
+#caseContext {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  padding: 6px 14px 12px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+#caseContext #returnSuite {
+  margin: 0;
+}
+#caseContext :is(code, span) {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 5em;
+  overflow: auto;
+}
+#casePattern {
+  color: var(--violet);
+}
+#caseDetails {
+  color: var(--muted);
+}
+.inspectActions {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.inspectActions button {
+  font-size: 13px;
+  padding-inline: 4px;
+}
+#replacementNote {
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.metricInput {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#suiteTop {
+  display: none;
+}
+#suiteStatus {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  #suiteTop {
+    display: inline-flex;
+  }
+  #comparisonCases {
+    position: sticky;
+    top: 0;
+    background: var(--white);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    z-index: 2;
+    gap: 0 6px;
+  }
+  #comparisonCases button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  #suiteStatus {
+    font-size: 14px;
+  }
+  #suite :is(input, textarea, select, button) {
+    scroll-margin-top: 120px;
+  }
+  #suite .caseActions {
+    justify-content: flex-end;
+    gap: 18px;
+  }
+  #suite .inspectActions button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  main[data-inspecting] :is(#copyWork, #copyPrevious, #draftNotice small) {
+    display: none;
+  }
+  main[data-inspecting] #draftControls {
+    width: auto;
+  }
+  main[data-inspecting] #draftBar {
+    gap: 4px;
+  }
+  main[data-inspecting] #draftNotice {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+#suiteStatus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5em;
+}
+@media (max-width: 760px) {
+  #suiteStatus:has(span + span) {
+    flex-basis: 100%;
+    display: grid;
+    gap: 0;
+  }
+}

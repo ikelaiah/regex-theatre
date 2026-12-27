@@ -174,7 +174,7 @@
   background: var(--soft);
   padding: 16px 20px;
   border-radius: 9px;
-  border-top: 3px solid var(--accent);
+  border: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 .lesson h3 {
@@ -276,5 +276,90 @@
 @media (max-width: 620px) {
   #coach .headings strong:first-child {
     display: none;
+  }
+}
+#lintCount.tips:not(:empty) {
+  background: #ffffff21;
+  color: #fff4e8;
+}
+@media (max-width: 365px) {
+  #coachBar {
+    gap: 0;
+    justify-content: space-between;
+  }
+  #coachBar button {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+  #lintCount:not(:empty) {
+    padding-inline: 4px;
+  }
+}
+.insertionPreview {
+  position: relative;
+  display: block;
+  overflow: auto;
+  max-height: 6em;
+  white-space: pre-wrap;
+  margin: 5px 0 10px;
+  line-height: 1.5;
+}
+.insertionPreview mark {
+  color: var(--accent);
+  background: var(--blush);
+  text-decoration: underline;
+}
+.candidateTools button {
+  color: var(--accent);
+  min-height: 44px;
+}
+.candidateTools button:disabled {
+  color: var(--muted);
+}
+.candidateTools {
+  gap: 3px 7px;
+}
+.candidateTools select {
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .candidateTools button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .candidateTools select {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+  .candidates {
+    max-height: 35dvh;
+  }
+}
+#lintList {
+  max-height: min(460px, 65dvh);
+}
+@media (max-width: 370px) {
+  #coach .generatorFooter {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  #coach .generatorFooter .primary {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  #coach .generatorFooter small {
+    font-size: 12px;
+  }
+  #coach .candidateTools select {
+    width: 100%;
+    font-size: 14px;
+  }
+  #coach .candidateTools {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 620px) and (max-height: 720px) {
+  .candidates {
+    max-height: 30dvh;
   }
 }

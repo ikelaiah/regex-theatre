@@ -81,7 +81,7 @@ function describe(pattern: string, flags: string) {
         add(
           n.element.end,
           end,
-          label + (n.greedy ? " (greedy)" : " (lazy)"),
+          label + (min === max ? "" : n.greedy ? " (greedy)" : " (lazy)"),
           "orange",
           depth,
         );

@@ -4,6 +4,7 @@ import {
   differences,
   readSuite,
   replaceText,
+  substitutionAdvice,
   runSuite,
   type Case,
 } from "./workbench";
@@ -112,4 +113,58 @@ it("compares match positions, capture names and simulation counts", () => {
   expect(differences(a.result, c.result, "aba").report).toContain(
     "captures differ",
   );
+});
+
+it("validates complete draft fields and preserves unfinished patterns", () => {
+  const draft = {
+    version: 1,
+    pattern: "(",
+    flags: "gi",
+    cases: [row],
+    subject: "a\r\nb",
+    replacement: "$1\r\n",
+    comparison: { pattern: "[", flags: "g" },
+  };
+  expect(readSuite(JSON.stringify(draft))).toEqual({
+    ...draft,
+    subject: "a\nb",
+    replacement: "$1\n",
+  });
+  for (const bad of [
+    { subject: "s".repeat(100001) },
+    { replacement: "$".repeat(4097) },
+    { comparison: null },
+    { comparison: { flags: "ggggggggg", pattern: "x" } },
+    { comparison: { flags: "u\nv", pattern: "x" } },
+    { comparison: { flags: "g", pattern: "x\ny" } },
+    { comparison: { flags: "g", pattern: "x".repeat(4097) } },
+    { subject: undefined },
+    { comparison: { pattern: "x", flags: 1 } },
+    { replacement: undefined },
+  ])
+    expect(() => readSuite(JSON.stringify({ ...draft, ...bad }))).toThrow();
+});
+it("accepts drafts at editor limits and strips unrelated nested data", () => {
+  const draft = {
+    version: 1,
+    pattern: "a".repeat(4096),
+    flags: "",
+    cases: [row],
+    subject: "🦊".repeat(50000),
+    replacement: "a".repeat(4096),
+    comparison: { pattern: "", flags: "", extra: "ignore" },
+  };
+  const restored = readSuite(JSON.stringify(draft));
+  expect(restored).toMatchObject({
+    subject: draft.subject,
+    comparison: { pattern: "", flags: "" },
+  });
+  expect(restored).not.toHaveProperty("comparison.extra");
+});
+it("explains missing and partial capture substitutions without flagging escaped dollars", () => {
+  expect(substitutionAdvice("$$1 $& $01", [""])).toBe("");
+  expect(substitutionAdvice("$12", [""])).toContain("literal 2");
+  expect(substitutionAdvice("$<x>", [""])).toContain("literal");
+  expect(substitutionAdvice("$<x>", ["n"])).toContain("empty text");
+  expect(substitutionAdvice("$<x>", ["x"])).toBe("");
 });

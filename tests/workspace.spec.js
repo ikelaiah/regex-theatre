@@ -34,7 +34,9 @@ test("replacement preview, tokens, deletion and clean standalone download", asyn
 test("case editing, live results, debugging and Trace", async ({ page }) => {
   await page.click("[data-mode=suite]");
   await page.click("#suiteSample");
-  await expect(page.locator("#suiteStatus")).toHaveText("5 of 6 passed");
+  await expect(page.locator("#suiteStatus")).toHaveText(
+    "1 failed · 5 of 6 passed",
+  );
   const last = page.locator(".caseRow").last();
   await last.getByText("Investigate").click();
   await expect(page.locator("#subject")).toHaveValue("ORD-12345");
@@ -52,7 +54,9 @@ test("case editing, live results, debugging and Trace", async ({ page }) => {
   await last.locator("select").selectOption("none");
   await expect(page.locator("#suiteStatus")).toHaveText("7 of 7 passed");
   await page.fill("#pattern", "^x$");
-  await expect(page.locator("#suiteStatus")).toHaveText("2 of 7 passed");
+  await expect(page.locator("#suiteStatus")).toHaveText(
+    "5 failed · 2 of 7 passed",
+  );
 });
 test("JSON round trip and safe invalid import", async ({ page }, testInfo) => {
   await page.click("[data-mode=suite]");
@@ -68,7 +72,9 @@ test("JSON round trip and safe invalid import", async ({ page }, testInfo) => {
   await page.click("[data-mode=suite]");
   await expect(page.locator(".caseRow")).toHaveCount(0);
   await page.setInputFiles("#suiteFile", file);
-  await expect(page.locator("#suiteStatus")).toHaveText("5 of 6 passed");
+  await expect(page.locator("#suiteStatus")).toHaveText(
+    "1 failed · 5 of 6 passed",
+  );
   await page.setInputFiles("#suiteFile", {
     name: "broken.json",
     mimeType: "application/json",
@@ -97,7 +103,9 @@ test("compare the same cases with both patterns and swap on mobile", async ({
   );
   await expect(page.locator("#comparisonReport")).toContainText("ORD-12345");
   await page.click("#swapPatterns");
-  await expect(page.locator("#suiteStatus")).toContainText("B · 5 of 6 passed");
+  await expect(page.locator("#suiteStatus")).toContainText(
+    "B · 1 failed · 5 of 6 passed",
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   );

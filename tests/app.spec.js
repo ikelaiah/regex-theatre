@@ -290,8 +290,9 @@ test("railroad navigation, folding, zoom and trace backtracking", async ({
   await expect(page.locator(".junction")).toHaveCount(0);
   await page.locator('#tokens [title="Select d in the expression"]').click();
   await expect(page.locator('[data-token="5-6"]')).toHaveClass(/picked/);
+  const fitted = parseInt(await page.locator("#fit").innerText(), 10);
   await page.click("#zoomIn");
-  await expect(page.locator("#fit")).toHaveText("115%");
+  await expect(page.locator("#fit")).toHaveText(fitted + 15 + "%");
   await page.click("#large");
   await page.keyboard.press("Escape");
   await expect(page.locator("#large")).toHaveAttribute("aria-pressed", "false");

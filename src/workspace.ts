@@ -1,3 +1,5 @@
+import { diff } from "./director-model";
+import { createLessons } from "./lessons";
 import { startJob } from "./worker-job";
 import {
   differences,
@@ -69,6 +71,8 @@ export function createWorkspace(
   load: (args: string[]) => void,
   info: (title: string, body: string) => void,
 ) {
+  const lessons = createLessons(load, pattern, subject, flags);
+  lessons.connect(refresh);
   const main = document.querySelector("main")!;
   const modes = Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-mode]"),
@@ -115,6 +119,7 @@ export function createWorkspace(
       replace = mode === "replace";
     main.dataset.workspace = mode;
     get("suite").hidden = !suite;
+    get("learn").hidden = mode !== "learn";
     document.querySelector<HTMLElement>(".columns")!.hidden = suite;
     get("replacePanel").hidden = get("guidePanel").hidden = !replace;
     document.querySelector<HTMLElement>(".breakdown")!.hidden = replace;
@@ -437,6 +442,38 @@ export function createWorkspace(
       if (count === 2) {
         const summary = get("comparisonCases");
         summary.textContent = "Suite  ·  " + status.textContent;
+        const [a, b] = results;
+        if (Array.isArray(a) && Array.isArray(b)) {
+          const changes: string[][] = [];
+          a.forEach((x, i) => {
+            const y = b[i],
+              tags: string[] = [];
+            if (!x.matched && y.matched) tags.push("New match");
+            if (x.matched && !y.matched) tags.push("Lost match");
+            if (x.pass === true && y.pass === false) tags.push("Regression");
+            if (x.pass === false && y.pass === true) tags.push("Fixed");
+            if (tags.length)
+              changes.push([
+                "#" +
+                  (i + 1) +
+                  " " +
+                  JSON.stringify(rows[i].input.slice(0, 60)),
+                tags.join(" · "),
+              ]);
+          });
+          if (changes.length)
+            summary.append(
+              table(["Suite input", "Change from A to B"], changes),
+            );
+          else
+            summary.append(
+              node(
+                "p",
+                "No changes in match presence or pass/fail status among completed checks.",
+                "fine",
+              ),
+            );
+        }
       }
       cases.querySelectorAll(".outcomes").forEach((cell, j) => {
         cell.replaceChildren();
@@ -505,7 +542,30 @@ export function createWorkspace(
       const count = (s: Side) =>
         String(s.result.hits.length) + (s.result.limited ? "+" : "");
       report.replaceChildren(
-        node("p", summary),
+        node(
+          "p",
+          (!a.result.hits.length && b.result.hits.length
+            ? "New match · "
+            : a.result.hits.length && !b.result.hits.length
+              ? "Lost match · "
+              : "") + summary,
+        ),
+        ...(JSON.stringify(a.result.names) !== JSON.stringify(b.result.names)
+          ? [
+              node(
+                "p",
+                "Captures changed · A " +
+                  (a.result.names
+                    .map((n, i) => n || "#" + (i + 1))
+                    .join(", ") || "none") +
+                  " → B " +
+                  (b.result.names
+                    .map((n, i) => n || "#" + (i + 1))
+                    .join(", ") || "none"),
+                "fine",
+              ),
+            ]
+          : []),
         table(
           ["Test string", "Pattern A", "Pattern B"],
           [
@@ -561,11 +621,31 @@ export function createWorkspace(
         ? "Updating…"
         : "Enter a pattern";
     }
-    get("comparisonCases").hidden = !suite || !comparing || !rows.length;
+    get("comparisonCases").hidden = !comparing || !rows.length;
     get("comparisonCases").textContent = "Running suite…";
     if (comparing) {
       if (source.value !== subject.value) source.value = subject.value;
       get("patternA").textContent = "/" + pattern.value + "/" + flags();
+      const visual = get("patternDiff");
+      visual.replaceChildren();
+      const edits = diff(
+        get("patternA").textContent!,
+        "/" + other.value + "/" + options.value,
+      );
+      for (const side of ["remove", "add"]) {
+        const line = node("div"),
+          code = node("code");
+        line.append(node("b", side === "remove" ? "A −" : "B +"), code);
+        for (const e of edits)
+          if (e.kind === "same" || e.kind === side)
+            code.append(
+              node(
+                e.kind === "same" ? "span" : side === "remove" ? "del" : "ins",
+                e.text,
+              ),
+            );
+        visual.append(line);
+      }
       report.textContent = "Comparing…";
       button("swapPatterns").disabled =
         !other.value ||
@@ -579,10 +659,21 @@ export function createWorkspace(
         : "Add a case or try the example.";
       cases.querySelectorAll(".outcomes").forEach((el) => el.replaceChildren());
     }
-    if (!suite && !replaceMode && !comparing) return;
+    const learning = mode === "learn";
+    if (learning)
+      lessons.show(
+        pattern.value ? "Checking…" : "Enter a pattern or load a starter.",
+      );
+    if (!suite && !replaceMode && !comparing && !learning) return;
     delay = window.setTimeout(() => {
       if (replaceMode && pattern.value) replace();
-      if (suite && rows.length) suiteRun();
+      if ((suite || comparing) && rows.length) suiteRun();
+      if (learning && pattern.value)
+        run<Batch & { nested: boolean }>(
+          lessons.payload(),
+          (data) => lessons.show("", data.outcomes, data.nested),
+          (msg) => lessons.show(msg),
+        );
       if (comparing) compareRun();
     }, 180);
   }
@@ -602,6 +693,13 @@ export function createWorkspace(
     },
     investigate() {
       setMode("investigate");
+    },
+    compareVersions(a: string[], b: string[]) {
+      if (mode === "replace") setMode("investigate");
+      load(["", a[0], a[1], subject.value]);
+      other.value = b[0];
+      options.value = b[1];
+      toggle(true);
     },
     preview(value: string) {
       if (

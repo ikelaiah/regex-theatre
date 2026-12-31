@@ -1,3 +1,4 @@
+import { createDirector } from "./director";
 import { createCoach } from "./coach";
 import { createWorkspace } from "./workspace";
 import "./workspace.css";
@@ -309,8 +310,10 @@ let cancelMatch: (() => void) | undefined, delay: number;
 const player = createPlayer();
 const workspace = createWorkspace(pattern, subject, () => active, load, info);
 const coach = createCoach(workspace, load, flags);
+const director = createDirector(workspace, load, info);
 function update() {
   coach.reset();
+  director.reset();
   workspace.refresh();
   player.diagram.reset();
   player.inspector.reset(active);
@@ -343,6 +346,7 @@ function update() {
   sync();
   function fail(msg: string) {
     coach.fail();
+    director.fail();
     $("#error").textContent = msg;
     player.diagram.error();
     player.inspector.fail(msg);
@@ -366,6 +370,7 @@ function update() {
       ({ data }) => {
         if (data.findings) {
           coach.show(data.hints);
+          director.show(data.narration);
           player.diagram.load(data.diagram);
           player.inspector.findings(data.findings);
           return;
@@ -428,7 +433,7 @@ $("dialog button").onclick = () => dialog.close();
 $("#privacy").onclick = () =>
   info(
     "Local only",
-    "Matching happens in this browser. Regex Theatre never sends or automatically saves your inputs. Export JSON writes the pattern, flags and test cases to a file you choose to download. Download offline saves a clean copy of the app.\n\nThe browser, extensions and clipboard are outside the app’s control. Clear sensitive inputs before leaving.",
+    "Matching happens in this browser. Pattern history remembers expressions and flags in this tab until cleared, disabled or reloaded. Regex Theatre never sends your inputs or writes them to persistent storage automatically. Export JSON writes the pattern, flags and test cases to a file you choose to download. Download offline saves a clean copy of the app.\n\nThe browser, extensions and clipboard are outside the app’s control. Clear sensitive inputs before leaving.",
   );
 function theme(dark: boolean) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";

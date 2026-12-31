@@ -1,0 +1,362 @@
+#focusMode[aria-pressed="true"],
+#plainToggle[aria-pressed="true"] {
+  background: var(--blush);
+  color: var(--accent);
+}
+#focusMode:after,
+#plainToggle:after {
+  display: none;
+}
+.inspectorFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 0 0 12px 12px;
+}
+.breakdown .inspectorFoot {
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.inspectorFoot button:first-child,
+#copyEnglish {
+  color: var(--accent);
+}
+#plain,
+#invisibles {
+  padding: 16px 20px;
+}
+#phrases {
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+#phrases button {
+  display: inline;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  padding: 0;
+  border-radius: 3px;
+}
+#phrases button:hover,
+#phrases .chosen,
+#glyphs .chosen {
+  background: var(--blush);
+  color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+#copyEnglish {
+  margin-top: 12px;
+}
+#patternDiff {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+#patternDiff div {
+  display: flex;
+  gap: 12px;
+  padding: 7px 10px;
+  background: var(--soft);
+}
+#patternDiff b {
+  min-width: 32px;
+  font: 14px var(--mono);
+}
+#patternDiff code {
+  font: 16px/1.55 var(--mono);
+  white-space: pre-wrap;
+}
+#patternDiff del,
+#patternDiff div:first-child b {
+  color: var(--accent);
+}
+#patternDiff del {
+  background: var(--blush);
+}
+#patternDiff ins {
+  background: var(--match);
+}
+#patternDiff ins,
+#patternDiff div + div b,
+#lessonStatus {
+  color: var(--teal);
+}
+#glyphs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+#glyphs button {
+  font: 16px var(--mono);
+  color: var(--ink);
+  min-height: 30px;
+  min-width: 18px;
+  justify-content: center;
+  padding: 2px;
+}
+#glyphs .hiddenChar {
+  color: var(--accent);
+  background: var(--blush);
+  padding: 3px 5px;
+  font-size: 14px;
+}
+#glyphs .lineFeed {
+  margin-right: auto;
+}
+#glyphs .rowBreak {
+  flex-basis: 100%;
+}
+#invisibles .coachLine {
+  justify-content: space-between;
+  margin-top: 6px;
+}
+#charDetail {
+  margin: 6px 0 0;
+  line-height: 1.6;
+  font-size: 14px;
+  color: var(--teal);
+}
+#versions {
+  width: min(740px, 94%);
+}
+#versions .workHead,
+#learn .workHead {
+  background: linear-gradient(110deg, #501126, #861c3f, #501126);
+  color: #fff6e9;
+  border-radius: 11px 11px 0 0;
+}
+#versions .workHead button,
+#learn .workHead button,
+#learn h2,
+#versions h2 {
+  color: inherit;
+}
+#versions .workHead button:hover,
+#learn .workHead button:hover {
+  background: #ffffff20;
+}
+#versionList {
+  margin: 16px 0;
+  max-height: 38vh;
+  overflow: auto;
+}
+#versionList div {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  gap: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+}
+#versionList code {
+  margin-right: auto;
+  white-space: pre-wrap;
+  font: 15px var(--mono);
+}
+#versions select {
+  width: calc(50% - 6px);
+  text-overflow: ellipsis;
+}
+#versions #trackLabel {
+  display: flex;
+  margin-top: 12px;
+  align-items: center;
+}
+#versions input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+#learn {
+  margin-bottom: 20px;
+}
+#learn #lessonPicker {
+  width: min(100%, 360px);
+  font: 550 15px Inter;
+}
+.lessonIntro {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px;
+  line-height: 1.55;
+}
+#learn #lessonGoal {
+  font:
+    550 20px/1.45 Fraunces,
+    serif;
+  margin: 0 0 14px;
+}
+#lessonHints p,
+#lessonAnswer {
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+}
+#lessonAnswer[hidden] + button {
+  display: none;
+}
+#lessonCases button {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  width: 100%;
+  border-top: 1px dashed var(--line);
+  padding: 10px 6px;
+  text-align: left;
+  color: var(--ink);
+}
+#lessonCases code {
+  font: 15px var(--mono);
+  color: var(--violet);
+}
+#lessonCases {
+  margin-top: 10px;
+}
+main.focused :is(#modes, .breakdown, .rail, #coachBar, #lintList, #comparison) {
+  display: none;
+}
+main.focused .expression {
+  border-radius: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+}
+main.focused .columns {
+  grid-template-columns: 1fr;
+}
+main.focused .test {
+  height: 36vh;
+}
+@media (max-width: 820px) {
+  .lessonIntro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  nav {
+    gap: 6px;
+  }
+}
+@media (max-width: 610px) {
+  #modes button svg {
+    display: none;
+  }
+  #modes {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0;
+    justify-content: space-between;
+  }
+  #modes button {
+    justify-content: center;
+    padding: 9px 4px;
+    font-size: 13px;
+  }
+  #coachBar {
+    justify-content: space-between;
+    gap: 0;
+  }
+  #coachBar #lintToggle {
+    margin-right: 0;
+  }
+  #coachBar button {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  .inspectorFoot {
+    padding: 5px;
+  }
+  .inspectorFoot button {
+    font-size: 13px;
+  }
+  #learn .workHead {
+    padding: 14px;
+  }
+  #learn #lessonPicker {
+    order: 3;
+    width: 100%;
+  }
+  #versions .workPad {
+    padding: 12px;
+  }
+  #versions select {
+    width: 100%;
+  }
+  #versionList div {
+    flex-wrap: wrap;
+  }
+  #glyphs button {
+    min-width: 26px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 410px) {
+  nav {
+    gap: 1px;
+  }
+  nav h1 {
+    font-size: 21px;
+  }
+  #modes button {
+    font-size: 12px;
+    padding: 10px 3px;
+  }
+}
+@media (max-width: 355px) {
+  nav h1 svg {
+    display: none;
+  }
+  #modes {
+    display: flex;
+  }
+  #coachBar {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+#investigation.folded,
+[data-workspace="replace"] #toggleAnalysis {
+  display: none;
+}
+.inspectorFoot {
+  flex-wrap: wrap;
+}
+#comparisonCases table {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  color: var(--ink);
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+#comparisonCases :is(th, td) {
+  padding: 7px 10px;
+  border-bottom: 1px dashed var(--line);
+}
+#comparisonCases td {
+  font-weight: 550;
+  color: var(--accent);
+}
+@media (max-width: 500px) {
+  .inspectorFoot button {
+    padding: 6px 3px;
+    font-size: 12px;
+  }
+}

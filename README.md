@@ -4,6 +4,16 @@ Open [regex-theatre.html](regex-theatre.html) in a modern browser with JavaScrip
 
 Enter a JavaScript pattern without delimiters. Use the flags dropdown to change matching behavior. Select a row in **Pattern breakdown** to select the corresponding source. Expand matches to inspect numbered or named captures. Positions are zero-based UTF-16 offsets with an exclusive end. The app uses the indices flag internally for every run. Examples replace both editors. The email and date patterns illustrate syntax and do not validate addresses or calendar dates.
 
+## Investigate changes
+
+- **Compare** highlights removed and inserted characters in patterns and flags. The test string drives match, capture, simulated step and backtrack comparisons. When a suite is present, the report distinguishes new or lost matches from fixed tests or regressions. Only the supplied inputs are checked. Large edits may appear as a single changed block.
+- **Show invisible characters** opens a separate, selectable view of the test string. Select a character or move with the left and right arrows to inspect its code point, regex escape and UTF-16 offset. Pages contain up to 200 code points. Browsers normalize line endings in textareas. When clipboard text includes carriage returns, the inspector shows the original paste until the next text edit. Matching still uses the normalized text.
+- **Pattern breakdown → Plain English** describes the expression and flags. Choose a sentence to select its source, or select a pattern token to highlight its explanation. **Copy Markdown** includes the pattern and flags. The explanation describes syntax and cannot predict every matching path.
+- **History** records up to 50 pattern and flag versions in memory and supports 20 bookmarks. Rapid typing is grouped. Restore, undo, redo, compare any two nonempty patterns or clear history. Disable recording to erase versions and bookmarks. Reloading starts a fresh session. No test strings or suites are recorded in history.
+- **Learn** has six exercises from PIN matching to reducing backtracking. Select a challenge and load its starter, then edit the pattern to pass the visible tests. Select a case to investigate it. Hints and a worked solution are available on demand. Practice uses separate cases and shares the active expression and test string.
+
+Use the header’s focus button for a simplified editor. **Alt+F** toggles focus mode, **Escape** exits, **Alt+P** focuses the expression, **Alt+I** toggles the character inspector, **Alt+H** opens history, and **Alt+Z / Alt+Y** step through versions. Browser or operating system shortcuts may take priority.
+
 ## Pattern tools
 
 - **Linter** checks the syntax tree for suspicious ranges, duplicate class members, misplaced anchors, repetition, capture and performance issues. Select a highlighted range or choose **Try in Compare** to stage an edit in Pattern B. Try `^[A-z]+$` against `a_b`. Review matches and captures before swapping patterns. The first 30 hints are shown. A clean report cannot guarantee correctness or speed.

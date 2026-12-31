@@ -73,7 +73,11 @@ function capture(hit: Hit, i: number, text: string) {
 function quote(s: string) {
   return JSON.stringify(s.length > 80 ? s.slice(0, 77) + "…" : s);
 }
-export type Outcome = { pass: boolean | null; actual: string };
+export type Outcome = {
+  pass: boolean | null;
+  matched?: boolean;
+  actual: string;
+};
 export function checkCase(row: Case, result: Result): Outcome {
   const { hits, limited, names } = result;
   const { kind, value, input, group } = row;
@@ -120,9 +124,10 @@ export function checkCase(row: Case, result: Result): Outcome {
   };
 }
 export function runSuite(pattern: string, flags: string, cases: Case[]) {
-  return cases.map((row) =>
-    checkCase(row, evaluate(pattern, flags, row.input)),
-  );
+  return cases.map((row) => {
+    const result = evaluate(pattern, flags, row.input);
+    return { ...checkCase(row, result), matched: !!result.hits.length };
+  });
 }
 
 export type Preview = { output: string; edits: [number, number][] };

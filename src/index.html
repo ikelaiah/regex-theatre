@@ -50,7 +50,14 @@
         <button id="download" aria-label="Download offline">
           <i data-lucide="download"></i><span>Download offline</span>
         </button>
-        <button id="theme" aria-label="Toggle theme"></button>
+        <button
+          id="focusMode"
+          title="Focus mode · Alt+F"
+          aria-label="Focus mode"
+          aria-pressed="false"
+        >
+          <i data-lucide="maximize"></i></button
+        ><button id="theme" aria-label="Toggle theme"></button>
       </nav>
     </header>
     <main>
@@ -145,7 +152,9 @@
           >
             <i data-lucide="scan-search"></i>Linter <span id="lintCount"></span>
           </button>
-          <button id="builder"><i data-lucide="plus"></i>Builder</button>
+          <button id="historyButton">
+            <i data-lucide="rotate-ccw"></i>History</button
+          ><button id="builder"><i data-lucide="plus"></i>Builder</button>
           <button id="library"><i data-lucide="book-open"></i>Reference</button>
           <button id="exportCode"><i data-lucide="copy"></i>Code</button>
         </div>
@@ -216,7 +225,9 @@
         <button data-mode="suite" aria-pressed="false">
           <i data-lucide="list-checks"></i>Test Suite
         </button>
-        <button
+        <button data-mode="learn" aria-pressed="false">
+          <i data-lucide="book-open"></i>Learn</button
+        ><button
           id="compareToggle"
           aria-expanded="false"
           aria-controls="comparison"
@@ -224,6 +235,42 @@
           <i data-lucide="git-compare"></i>Compare
         </button>
       </div>
+      <section id="learn" class="work" hidden>
+        <div class="workHead">
+          <h2>Practice room</h2>
+          <select
+            id="lessonPicker"
+            autocomplete="off"
+            aria-label="Challenge"
+          ></select
+          ><button id="nextLesson">Next challenge →</button>
+        </div>
+        <div class="workPad">
+          <div class="lessonIntro">
+            <div>
+              <p id="lessonGoal"></p>
+              <div class="coachLine">
+                <button id="startLesson" class="primary">Load starter</button
+                ><button id="hint">Hint</button
+                ><button id="reveal">Show solution</button>
+              </div>
+              <div id="lessonHints"></div>
+              <div id="lessonAnswer" hidden></div>
+              <button id="useSolution">Load solution</button>
+              <p class="fine">
+                Edit the expression above. Loading a starter or solution
+                replaces the pattern, flags and test string. Your suite stays
+                separate.
+              </p>
+            </div>
+            <div>
+              <strong id="lessonStatus" role="status"></strong>
+              <p class="fine">Select a case to debug it below.</p>
+              <div id="lessonCases"></div>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="comparison" class="work" hidden>
         <div class="workHead">
           <h2>Compare patterns</h2>
@@ -251,6 +298,7 @@
                 placeholder="None"
             /></label>
           </div>
+          <div id="patternDiff"></div>
           <label id="compareSubjectLabel"
             >Test string for metrics<textarea
               id="compareSubject"
@@ -345,6 +393,30 @@
                   placeholder="Type or paste text here"
                 ></textarea>
               </div>
+            </div>
+            <div class="inspectorFoot">
+              <button
+                id="invisibleToggle"
+                aria-expanded="false"
+                aria-controls="invisibles"
+              >
+                ¶ Show invisible characters</button
+              ><button
+                id="toggleAnalysis"
+                aria-controls="investigation"
+                aria-expanded="true"
+              >
+                Hide analysis</button
+              ><button id="shortcuts">Shortcuts</button>
+            </div>
+            <div hidden id="invisibles">
+              <div id="glyphs"></div>
+              <div class="coachLine">
+                <button id="charPrev">Previous</button
+                ><small id="charPage"></small
+                ><button id="charNext">Next</button>
+              </div>
+              <p id="charDetail" role="status"></p>
             </div>
           </section>
           <section class="work" id="replacePanel" hidden>
@@ -500,7 +572,17 @@
               <i data-lucide="book-open"></i>Quick reference
             </button>
           </div>
-          <div id="tokens"></div>
+          <div class="inspectorFoot">
+            <button id="plainToggle" aria-pressed="false">Plain English</button
+            ><button id="collapsePanel" aria-expanded="true">Collapse</button>
+          </div>
+          <div id="breakdownContent">
+            <div id="tokens"></div>
+            <div id="plain" hidden>
+              <div id="phrases"></div>
+              <button id="copyEnglish">Copy Markdown</button>
+            </div>
+          </div>
         </section>
       </div>
     </main>
@@ -519,6 +601,36 @@
         </button>
       </div>
       <div id="coachBody"></div>
+    </dialog>
+    <dialog id="versions" class="work" aria-labelledby="historyTitle">
+      <div class="workHead">
+        <h2 id="historyTitle">Pattern history</h2>
+        <button id="closeVersions">Close</button>
+      </div>
+      <div class="workPad">
+        <div class="coachLine">
+          <button id="undoVersion">Undo</button
+          ><button id="redoVersion">Redo</button
+          ><button id="bookmark">Bookmark current</button
+          ><button id="clearVersions">Clear history</button>
+        </div>
+        <label id="trackLabel"
+          ><input type="checkbox" id="tracking" autocomplete="off" checked />
+          Record pattern and flag changes in memory</label
+        >
+        <p class="fine">
+          Up to 50 recent versions plus 20 bookmarks. Disabling history or
+          reloading clears both. Test strings are excluded.
+        </p>
+        <div id="versionList"></div>
+        <div class="coachLine">
+          <select id="versionA" aria-label="History A"></select
+          ><select id="versionB" aria-label="History B"></select
+          ><button id="compareVersions" class="primary">
+            Compare versions
+          </button>
+        </div>
+      </div>
     </dialog>
     <script type="module" src="/main.ts"></script>
   </body>

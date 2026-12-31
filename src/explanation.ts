@@ -55,7 +55,8 @@ export function createExplanation(
       (t) => t.start === s.start && t.end === s.end,
     );
     focusRow?.classList.remove("problem");
-    focusRow = get("tokens").children[row ?? -1];
+    focusRow =
+      get("tokens").querySelector('[data-index="' + row + '"]') ?? undefined;
     focusRow?.classList.add("problem");
     if (result?.hits.length) return;
     const value = subject.value;
@@ -156,6 +157,8 @@ export function createExplanation(
         () => {
           pattern.focus();
           pattern.setSelectionRange(s.start, s.end);
+          const group = focusRow?.closest("details");
+          if (group) group.open = true;
           focusRow?.scrollIntoView({ block: "nearest" });
         },
         "tokenLink",
@@ -191,7 +194,7 @@ export function createExplanation(
     }
     show();
   }
-  function request(selection?: Selection) {
+  function request(selection?: Selection, lesson = false) {
     if (!result) return;
     clear();
     results.prepend(panel);
@@ -210,6 +213,27 @@ export function createExplanation(
       ({ data }) => {
         if (data.error) return incomplete(data.error);
         render(data, selection);
+        if (selection && !lesson && matchMedia("(max-width: 760px)").matches) {
+          panel.scrollIntoView({ block: "start" });
+        }
+        if (lesson) {
+          const title = panel.querySelector("h3");
+          if (!title || !panel.querySelector(".scope")) return;
+          title.textContent = "Why ID-12 fails";
+          title.tabIndex = -1;
+          panel.querySelector(".scope")!.textContent =
+            "The pattern requires 4 digits after the prefix. ID-1234 has all 4, but ID-12 has only 2.";
+          panel
+            .querySelector(".scope")!
+            .prepend(node("code", pattern.value), " · ");
+          if (
+            document.activeElement === get("examples") ||
+            document.activeElement === document.body
+          ) {
+            title.focus({ preventScroll: true });
+            panel.scrollIntoView({ block: "nearest" });
+          }
+        }
       },
       incomplete,
       "Diagnosis stopped after 750 ms. Try a shorter input.",
@@ -243,5 +267,5 @@ export function createExplanation(
     results.prepend(panel);
     incomplete("Matching timed out. No result was confirmed.");
   }
-  return { ready, reset, show, hide, timeout };
+  return { ready, reset, show, hide, timeout, explainRange: request };
 }

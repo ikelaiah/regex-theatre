@@ -98,7 +98,7 @@ export function simulate(
   const advance = (i: number) =>
     i + (unicode && (text.codePointAt(i) ?? 0) > 65535 ? 2 : 1);
   const quote = (s: string) =>
-    JSON.stringify(s.length > 28 ? s.slice(0, 28) + "…" : s);
+    "“" + (s.length > 28 ? s.slice(0, 28) + "…" : s) + "”";
   function emit(
     kind: Step["kind"],
     n: Span,
@@ -394,7 +394,9 @@ export function simulate(
         "Mismatch",
         n,
         state,
-        quote(n.raw) + " fails at " + current + ".",
+        n.raw === "\\d" && current === "the end of input"
+          ? "Expected a digit at the end of the input."
+          : quote(n.raw) + " fails at " + current + ".",
         end,
       );
       if (n.type === "Character")
@@ -443,9 +445,13 @@ export function simulate(
       match,
       "Match " +
         hits.length +
-        " found from position " +
-        origin +
-        " to " +
+        " found" +
+        (origin === match.pos
+          ? " at position " + origin + " (empty match)"
+          : origin + 1 === match.pos
+            ? " at position " + origin
+            : " at positions " + origin + "–" + (match.pos - 1)) +
+        ". Cursor at " +
         match.pos +
         ".",
     );

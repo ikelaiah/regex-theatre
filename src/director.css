@@ -338,7 +338,7 @@ main.focused .test {
 .inspectorFoot {
   flex-wrap: wrap;
 }
-#comparisonCases table {
+#suiteDiff table {
   width: 100%;
   text-align: left;
   font-size: 14px;
@@ -346,11 +346,11 @@ main.focused .test {
   margin-top: 8px;
   border-collapse: collapse;
 }
-#comparisonCases :is(th, td) {
+#suiteDiff :is(th, td) {
   padding: 7px 10px;
   border-bottom: 1px dashed var(--line);
 }
-#comparisonCases td {
+#suiteDiff td {
   font-weight: 550;
   color: var(--accent);
 }

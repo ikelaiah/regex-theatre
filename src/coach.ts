@@ -73,15 +73,21 @@ export function createCoach(
   function show(hints: Hint[]) {
     ready = true;
     renderCode?.();
+    const tips = hints.every((h) => h.level === "Info");
+    count.classList.toggle("tips", tips);
     count.textContent = hints.length
-      ? String(hints.length) + (hints.length === 30 ? "+" : "")
+      ? String(hints.length) +
+        (hints.length === 30 ? "+" : "") +
+        (tips ? (hints.length === 1 ? " tip" : " tips") : "")
       : "";
     list.textContent = hints.length
       ? ""
       : "No issues found by the current rules.";
     const source = pattern.value;
+    const groups = new Map<string, HTMLDivElement>();
     for (const h of hints) {
-      const row = el("div", "", "hint"),
+      const key = JSON.stringify([h.level, h.title, h.reason]);
+      const row = groups.get(key) ?? el("div", "", "hint"),
         label = el("b", h.level, "level"),
         code = el("code"),
         title = el("strong", h.title);
@@ -99,7 +105,12 @@ export function createCoach(
       });
       const tools = el("div", "", "coachLine");
       tools.append(focus);
-      row.append(label, title, code, el("p", h.reason), tools);
+      if (!groups.has(key)) {
+        groups.set(key, row);
+        list.append(row);
+        row.append(label, title, el("p", h.reason));
+      }
+      row.append(code, tools);
       if (h.replacement !== undefined) {
         const proposed =
           source.slice(0, h.start) + h.replacement + source.slice(h.end);
@@ -109,7 +120,6 @@ export function createCoach(
             el("code", h.replacement || "Remove duplicate"),
           );
       }
-      list.append(row);
     }
   }
   function browse(builder: boolean) {
@@ -131,6 +141,11 @@ export function createCoach(
       ...new Set(library.map((e) => e[0])),
     ]);
     filters.append(search, category);
+    results.setAttribute("role", "group");
+    results.setAttribute(
+      "aria-label",
+      "Preview syntax. Use up and down arrows to browse, then Tab for actions.",
+    );
     layout.append(results, detail);
     body.append(filters, layout);
     if (!builder)
@@ -157,7 +172,7 @@ export function createCoach(
       pattern.setRangeText(value, start, end, "end");
       const f = work.suite().flags;
       if (entry[7] && !/[uv]/.test(f))
-        load(["", pattern.value, f + "u", subject.value]);
+        document.querySelector<HTMLButtonElement>('[data-flag="u"]')!.click();
       else pattern.dispatchEvent(new Event("input"));
       pattern.focus();
       if (entry[1].includes("…") && !selected)
@@ -168,9 +183,11 @@ export function createCoach(
     }
     function view(entry: string[], b: HTMLButtonElement) {
       const [category, , name, demo, yes, no, note, f = ""] = entry;
-      results
-        .querySelectorAll("button")
-        .forEach((item) => item.classList.toggle("chosen", item === b));
+      results.querySelectorAll("button").forEach((item) => {
+        item.classList.toggle("chosen", item === b);
+        item.tabIndex = item === b ? 0 : -1;
+        item.setAttribute("aria-pressed", String(item === b));
+      });
       detail.replaceChildren(
         el("small", category),
         el("h3", name),
@@ -196,22 +213,32 @@ export function createCoach(
             )
           )
             return;
+          if (!work.remember()) return;
           modal.close();
           work.investigate();
           load(["", demo, f, yes]);
           pattern.focus();
         }),
       );
-      detail.append(tools);
-      if (builder)
+      if (builder) {
+        const preview = el("code", "", "insertionPreview");
+        preview.tabIndex = -1;
+        const mark = el("mark", insertion(entry, selected));
+        preview.append(
+          pattern.value.slice(0, start),
+          mark,
+          pattern.value.slice(end),
+        );
         detail.append(
           el(
-            "p",
-            (selected ? "Replace selection with " : "Insert at cursor ") +
-              insertion(entry, selected),
-            "fine",
+            "small",
+            selected ? "After replacing selection" : "After insertion",
           ),
+          preview,
         );
+        preview.scrollTop = Math.max(0, mark.offsetTop - 20);
+      }
+      detail.append(tools);
     }
     function filter() {
       results.replaceChildren();
@@ -227,10 +254,21 @@ export function createCoach(
                 .includes(search.value.trim().toLowerCase()))
         )
           continue;
-        const b = action("", () => (builder ? insert(item) : view(item, b)));
+        const b = action("", () => view(item, b));
         b.append(el("code", item[1]), item[2]);
         b.onfocus = () => view(item, b);
-        if (builder) b.onmouseenter = () => view(item, b);
+        b.onkeydown = (event) => {
+          const target = {
+            ArrowDown: b.nextElementSibling,
+            ArrowUp: b.previousElementSibling,
+            Home: results.firstElementChild,
+            End: results.lastElementChild,
+          }[event.key];
+          if (target instanceof HTMLButtonElement) {
+            event.preventDefault();
+            target.focus();
+          }
+        };
         results.append(b);
         if (results.childElementCount === 1) view(item, b);
       }
@@ -348,7 +386,57 @@ export function createCoach(
           },
           "primary",
         );
+        const filter = select("Filter generated cases", [
+          "All cases",
+          "Matching",
+          "Nonmatching",
+        ]);
+        const picks: {
+          row: HTMLElement;
+          check: HTMLInputElement;
+          entry: Case;
+          matched: boolean;
+        }[] = [];
+        const tools = el("div", "", "coachLine candidateTools");
+        const selectVisible = action("Select visible", () => {
+          for (const item of picks) {
+            if (chosen.size >= room) break;
+            if (item.row.hidden) continue;
+            item.check.checked = true;
+            chosen.add(item.entry);
+          }
+          update();
+        });
+        const clear = action("Clear all", () => {
+          for (const item of picks) item.check.checked = false;
+          chosen.clear();
+          update();
+        });
+        tools.append(filter, selectVisible, clear);
+        filter.onchange = () => {
+          for (const item of picks)
+            item.row.hidden =
+              filter.selectedIndex !== 0 &&
+              item.matched !== (filter.selectedIndex === 1);
+          table.scrollTop = 0;
+          update();
+        };
+        const remaining = el("small");
+        remaining.setAttribute("role", "status");
         function update() {
+          remaining.textContent =
+            chosen.size > room
+              ? "Deselect " + (chosen.size - room) + " to fit"
+              : room - chosen.size + " spaces left";
+          clear.disabled = !chosen.size;
+          const available = picks.filter(
+            (p) => !p.row.hidden && !p.check.checked,
+          ).length;
+          selectVisible.disabled = !available || chosen.size >= room;
+          selectVisible.textContent =
+            available > room - chosen.size && chosen.size < room
+              ? "Select first " + (room - chosen.size)
+              : "Select visible";
           add.disabled = !chosen.size || chosen.size > room;
           add.textContent = "Add selected (" + chosen.size + ")";
         }
@@ -404,19 +492,28 @@ export function createCoach(
             ),
             expect,
           );
+          picks.push({ row, check, entry, matched });
           table.append(row);
         }
         update();
+        const candidates: Candidate[] = data.candidates;
+        const hits = candidates.filter((c) => c.matched).length;
+        const summary = el(
+          "strong",
+          hits + " matching · " + (candidates.length - hits) + " nonmatching",
+        );
+        body.append(summary);
         body.append(
           el(
             "p",
-            "Select examples and set what should happen. Observed results use your current flags. Sampling can miss paths.",
+            "Scroll to review cases. Filtering keeps your selections. Sampling can miss paths.",
             "fine",
           ),
+          tools,
           table,
         );
-        const footer = el("div", "", "coachLine");
-        footer.append(el("small", room + " spaces left"), add);
+        const footer = el("div", "", "coachLine generatorFooter");
+        footer.append(remaining, add);
         body.append(footer);
       },
       (msg) => (body.textContent = msg),

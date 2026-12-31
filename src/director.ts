@@ -152,7 +152,7 @@ function historyTools(
   };
   btn("undoVersion").onclick = () => move(cursor - 1);
   btn("redoVersion").onclick = () => move(cursor + 1);
-  btn("historyButton").onclick = () => {
+  btn("versionsButton").onclick = () => {
     draw();
     modal.showModal();
   };
@@ -419,7 +419,7 @@ export function createDirector(
     const commands: Record<string, () => void> = {
       p: () => pattern.focus(),
       i: () => btn("invisibleToggle").click(),
-      h: () => btn("historyButton").click(),
+      h: () => btn("versionsButton").click(),
       z: () => history.step(-1),
       y: () => history.step(1),
       f: () => btn("focusMode").click(),

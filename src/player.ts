@@ -161,23 +161,26 @@ export function createPlayer() {
     tab.onkeydown = (e) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
       e.preventDefault();
+      const enabled = tabs.filter((tab) => !tab.disabled);
       const next =
         e.key === "Home"
           ? matches
           : e.key === "End"
             ? performanceTab
-            : tabs[
-                (tabs.indexOf(tab) +
+            : enabled[
+                (enabled.indexOf(tab) +
                   (e.key === "ArrowRight" ? 1 : -1) +
-                  tabs.length) %
-                  tabs.length
+                  enabled.length) %
+                  enabled.length
               ];
       switchTab(next);
       next.focus();
     };
   }
-  function nextBacktrack() {
-    return steps.findIndex((s, i) => i > index && s.kind === "Backtrack");
+  function nextEvent(kind: "Backtrack" | "Match") {
+    for (let i = index + 1; i < steps.length; i++)
+      if (steps[i].kind === kind) return i;
+    return -1;
   }
   function follow(
     editor: HTMLElement,
@@ -242,7 +245,11 @@ export function createPlayer() {
     const row = result!.tokens.findIndex(
       (t) => t.start === s.start && t.end === s.end,
     );
-    selected = tokens.children[row];
+    selected =
+      tokens.querySelector<HTMLElement>('[data-index="' + row + '"]') ??
+      undefined;
+    const group = selected?.closest("details");
+    if (group) group.open = true;
     if (selected) {
       selected.classList.add("current");
       const rect = selected.getBoundingClientRect(),
@@ -383,9 +390,18 @@ export function createPlayer() {
             : "unmatched"),
       ),
     ].join("\n");
+    const focused = document.activeElement;
     button("prev").disabled = button("restart").disabled = !i;
     button("next").disabled = end;
-    button("jump").disabled = nextBacktrack() < 0;
+    button("jump").disabled = nextEvent("Backtrack") < 0;
+    button("nextMatch").disabled = nextEvent("Match") < 0;
+    // Disabling the last available jump would otherwise drop keyboard focus.
+    if (
+      focused instanceof HTMLButtonElement &&
+      focused.disabled &&
+      focused.closest(".transport")
+    )
+      timeline.focus({ preventScroll: true });
     highlight(s);
     tape(s);
     diagram.step(steps, i);
@@ -404,7 +420,8 @@ export function createPlayer() {
   button("prev").onclick = () => seek(index - 1);
   button("next").onclick = () => seek(index + 1);
   button("restart").onclick = () => seek(0);
-  button("jump").onclick = () => seek(nextBacktrack());
+  button("jump").onclick = () => seek(nextEvent("Backtrack"));
+  button("nextMatch").onclick = () => seek(nextEvent("Match"));
   timeline.oninput = () => seek(timeline.valueAsNumber);
   function toggle() {
     if (interval) return pause();

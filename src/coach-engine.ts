@@ -129,7 +129,7 @@ export function lint(
           n,
           "Info",
           "Do you need this capture?",
-          "No backreference uses this group. A non-capturing group changes capture numbering and can affect replacements, tests and callers. Compare before switching.",
+          "Keep this group to extract its text from each match. If you only need grouping, try a non-capturing group. Check replacements, tests and code first because capture numbers can change.",
           "(?:" + n.raw.slice(1),
         );
     }

@@ -26,22 +26,38 @@ export const maxInput = 10000;
 export const maxFile = 2_000_000;
 
 // Import data only. Reconstruct every object and never execute the imported pattern here.
-export function readSuite(json: string): Suite {
+export type FullDraft = Suite & {
+  subject: string;
+  replacement: string;
+  comparison: { pattern: string; flags: string };
+};
+// Enough for 100 cases even when every character needs a JSON escape.
+export const maxDraftBytes = 16_000_000;
+function str(x: unknown, n: number): x is string {
+  return typeof x === "string" && x.length <= n;
+}
+export function validFlags(flags: unknown) {
+  return (
+    str(flags, 8) &&
+    !/[^gimsuyvd]/.test(flags) &&
+    new Set(flags).size === flags.length &&
+    !(flags.includes("u") && flags.includes("v"))
+  );
+}
+export function readSuite(json: string): Suite | FullDraft {
+  if (json.length > maxDraftBytes || new Blob([json]).size > maxDraftBytes)
+    throw Error("Choose a draft up to 16 MB.");
   const raw = JSON.parse(json);
-  const str = (x: unknown, n: number) => typeof x === "string" && x.length <= n;
   if (
     raw?.version !== 1 ||
     !str(raw.pattern, 4096) ||
     /[\r\n]/.test(raw.pattern) ||
-    !str(raw.flags, 8) ||
-    /[^gimsuyvd]/.test(raw.flags) ||
-    new Set(raw.flags).size !== raw.flags.length ||
-    (raw.flags.includes("u") && raw.flags.includes("v")) ||
+    !validFlags(raw.flags) ||
     !Array.isArray(raw.cases) ||
     raw.cases.length > maxCases
   )
     throw Error(
-      "Expected a version 1 suite with a pattern, flags and up to 100 cases.",
+      "Expected version 1 JSON with a pattern, valid flags and up to 100 cases. Full drafts also need subject, replacement and comparison.",
     );
   const cases = raw.cases.map((row: Case, i: number) => {
     if (
@@ -63,7 +79,37 @@ export function readSuite(json: string): Suite {
       group: row.group,
     };
   });
-  return { version: 1, pattern: raw.pattern, flags: raw.flags, cases };
+  const suite: Suite = {
+    version: 1,
+    pattern: raw.pattern,
+    flags: raw.flags,
+    cases,
+  };
+  if (!("subject" in raw || "comparison" in raw || "replacement" in raw))
+    return suite;
+  if (!str(raw.subject, 100000))
+    throw Error("Include a test string (subject) up to 100,000 characters.");
+  if (!str(raw.replacement, 4096))
+    throw Error("Include replacement text up to 4,096 characters.");
+  // Pattern B and its flags are editable text. Incomplete flags must round-trip
+  // even though the comparison runner cannot use them.
+  if (
+    !str(raw.comparison?.pattern, 4096) ||
+    !str(raw.comparison?.flags, 8) ||
+    /[\r\n]/.test(raw.comparison.pattern + raw.comparison.flags)
+  )
+    throw Error(
+      "Use a single line for comparison pattern (up to 4,096 characters) and flags (up to 8).",
+    );
+  return {
+    ...suite,
+    subject: raw.subject.replace(/\r\n?/g, "\n"),
+    replacement: raw.replacement.replace(/\r\n?/g, "\n"),
+    comparison: {
+      pattern: raw.comparison.pattern,
+      flags: raw.comparison.flags,
+    },
+  };
 }
 
 function capture(hit: Hit, i: number, text: string) {
@@ -242,4 +288,45 @@ export function differences(a: Result, b: Result, text: string) {
     }
   }
   return { report, lines };
+}
+
+// Explain native replacement behavior without changing the replacement itself.
+export function substitutionAdvice(template: string, names: string[]) {
+  const notes = new Set<string>();
+  const named = names.some(Boolean);
+  for (const [token, code] of template.matchAll(/\$(\$|\d\d?|<[^>]*>)/g)) {
+    if (code === "$") continue;
+    if (code.startsWith("<")) {
+      const name = code.slice(1, -1);
+      if (!named)
+        notes.add(
+          token + " stays literal because this pattern has no named groups.",
+        );
+      else if (!name || !names.includes(name))
+        notes.add(
+          token + " inserts empty text because this group does not exist.",
+        );
+    } else {
+      const index = Number(code);
+      if (index > 0 && index <= names.length) continue;
+      if (
+        code.length === 2 &&
+        Number(code[0]) > 0 &&
+        Number(code[0]) <= names.length
+      )
+        notes.add(
+          token +
+            " uses $" +
+            code[0] +
+            " followed by a literal " +
+            code[1] +
+            ".",
+        );
+      else
+        notes.add(
+          token + " stays literal because there is no capture " + index + ".",
+        );
+    }
+  }
+  return [...notes].join(" ");
 }

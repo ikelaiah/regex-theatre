@@ -28,12 +28,16 @@ test("wrap selection, search reference and insert a Unicode property on mobile",
   await page.setViewportSize({ width: 375, height: 812 });
   await page.fill("#pattern", "abcd");
   await page.locator("#pattern").evaluate((e) => e.setSelectionRange(1, 3));
+  await page.click("#toolsToggle");
   await page.click("#builder");
   await page
     .locator(".catalog button")
     .filter({ hasText: "Non-capturing group" })
     .click();
+  await expect(page.locator("#pattern")).toHaveValue("abcd");
+  await page.locator(".lesson .primary").click();
   await expect(page.locator("#pattern")).toHaveValue("a(?:bc)d");
+  await page.click("#toolsToggle");
   await page.click("#library");
   await page.fill("#coach input", "Unicode letter");
   await expect(page.locator(".lesson")).toContainText("雪");
@@ -59,7 +63,10 @@ test("review expected results, append selected cases, export TypeScript tests", 
     .first()
     .selectOption({ label: "No match" });
   await page.getByText("Add selected (1)").click();
-  await expect(page.locator("#suiteStatus")).toHaveText("5 of 7 passed");
+  await expect(page.locator("#suiteStatus")).toHaveText(
+    "2 failed · 5 of 7 passed",
+  );
+  await page.click("#toolsToggle");
   await page.click("#exportCode");
   await page.getByLabel("Language", { exact: true }).selectOption("TypeScript");
   await expect(page.locator("#coach textarea")).toHaveValue(

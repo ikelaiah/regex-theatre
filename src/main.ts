@@ -588,6 +588,7 @@ function sameWork(a: Work, b: Work) {
         c.input === other.input &&
         c.kind === other.kind &&
         c.value === other.value &&
+        c.template === other.template &&
         c.group === other.group
       );
     })

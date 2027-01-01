@@ -127,12 +127,13 @@ export function createCoach(
         const proposed =
           source.slice(0, h.start) + h.replacement + source.slice(h.end);
         if (proposed.length <= pattern.maxLength) {
-          const impact =
-            h.level === "Info"
-              ? "Changes capture numbering and may affect replacements"
+          const impact = h.rule
+            ? "Verified by rule · JavaScript syntax"
+            : h.level === "Info"
+              ? "Behavior-sensitive · Changes capture numbering and may affect replacements"
               : h.level === "Warning"
-                ? "May change matches or captures"
-                : "Simplification · verify against examples";
+                ? "Requires review · May change matches or captures"
+                : "Requires review · Simplification · verify against examples";
           const status = el("p", impact, "impact");
           status.setAttribute("role", "status");
           status.dataset.impact = impact;
@@ -421,7 +422,13 @@ export function createCoach(
     }
     body.textContent = "Checking candidates…";
     stop = startJob(
-      { mode: "generate", pattern, flags, text: subject.value },
+      {
+        mode: "generate",
+        target: get("generate").dataset.target,
+        pattern,
+        flags,
+        text: subject.value,
+      },
       ({ data }) => {
         if (data.error) {
           body.textContent = data.error;

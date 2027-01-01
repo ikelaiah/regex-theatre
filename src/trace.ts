@@ -5,7 +5,9 @@ import {
 } from "@eslint-community/regexpp";
 import type { Hit, Result } from "./engine";
 
-type State = { pos: number; captures: Hit["ranges"] };
+type Path = { id: string; count: number; previous?: Path };
+export type Observation = (id: string, count?: number) => void;
+type State = { path?: Path; pos: number; captures: Hit["ranges"] };
 type Span = { start: number; end: number };
 type Check = {
   label: string;
@@ -55,6 +57,7 @@ export function simulate(
   native: Pick<Result, "hits" | "names" | "limited">,
   onLimit?: (partial: Step[]) => void,
   startAt = 0,
+  observe?: Observation,
 ) {
   if (native.limited)
     throw Error(
@@ -152,10 +155,15 @@ export function simulate(
             state.pos +
             " and try the next alternative.",
         );
+      const split = observe && node.alternatives.length > 1;
+      const id = branch.start + "-" + branch.end;
+      if (split) observe(id);
       for (const next of sequence(
         check?.backwards ? [...branch.elements].reverse() : branch.elements,
         0,
-        state,
+        split
+          ? { ...state, path: { previous: state.path, id, count: 1 } }
+          : state,
       )) {
         if (node.type !== "CapturingGroup") {
           yield next;
@@ -185,7 +193,10 @@ export function simulate(
     count: number,
   ): Generator<State> {
     const span = { start: n.element.end, end: n.end };
-    if (count >= n.min && !n.greedy) yield state;
+    const id = span.start + "-" + span.end;
+    const accepted = () =>
+      observe ? { ...state, path: { id, count, previous: state.path } } : state;
+    if (count >= n.min && !n.greedy) yield accepted();
     let returnedEnd = state.pos;
     if (count < n.max) {
       if (!n.greedy && count >= n.min)
@@ -233,7 +244,7 @@ export function simulate(
             ".",
           returnedEnd,
         );
-      yield state;
+      yield accepted();
     }
   }
   function assertion(
@@ -265,8 +276,7 @@ export function simulate(
     );
     const inner = branches(n, state).next().value as State | undefined;
     const passed = Boolean(inner) !== n.negate;
-    const restored =
-      passed && inner ? { ...state, captures: inner.captures } : state;
+    const restored = passed && inner ? { ...inner, pos: state.pos } : state;
     check.exit = steps.length;
     emit(
       passed ? "Passed" : "Failed",
@@ -349,6 +359,7 @@ export function simulate(
             ? "Greedy repetition tries as many as possible, then gives some back if needed."
             : "Lazy repetition starts with the minimum and adds more only if needed.";
       emit("Repeat", { start: n.element.end, end: n.end }, state, rule);
+      observe?.(n.element.end + "-" + n.end);
       yield* repeat(n, state, 0);
       return;
     }
@@ -439,6 +450,7 @@ export function simulate(
       origin = advance(origin);
       continue;
     }
+    for (let p = match.path; p; p = p.previous) observe?.(p.id, p.count);
     hits.push({ ranges: [[origin, match.pos], ...match.captures] });
     emit(
       "Match",

@@ -5,7 +5,10 @@ import {
 } from "@eslint-community/regexpp";
 import type { Finding } from "./analysis";
 
-export type Hint = Finding & { level: "Warning" | "Suggestion" | "Info" };
+export type Hint = Finding & {
+  rule?: boolean;
+  level: "Warning" | "Suggestion" | "Info";
+};
 export function lint(
   tree: AST.Pattern,
   flags: string,
@@ -29,6 +32,23 @@ export function lint(
       reason,
       replacement,
     });
+  }
+  function rule(
+    node: AST.Node,
+    title: string,
+    reason: string,
+    replacement: string,
+  ) {
+    if (hints.length >= 30) return;
+    const next =
+      tree.raw.slice(0, node.start) + replacement + tree.raw.slice(node.end);
+    try {
+      new RegExp(next, flags);
+    } catch {
+      return;
+    }
+    add(node, "Suggestion", title, reason, replacement);
+    hints[hints.length - 1].rule = true;
   }
   const branches = tree.alternatives;
   if (
@@ -54,6 +74,40 @@ export function lint(
     );
   }
   visitRegExpAST(tree, {
+    onGroupEnter(n) {
+      if (
+        n.modifiers ||
+        n.parent.type === "Quantifier" ||
+        !/^\(\?:[a-zA-Z]{1,64}\)$/.test(n.raw)
+      )
+        return;
+      // Keep delimiters where removing them could complete an escape.
+      if (/[\\{}]/.test(tree.raw.slice(0, n.start))) return;
+      rule(
+        n,
+        "Remove unnecessary grouping",
+        "This literal sequence has no alternatives, captures or attached quantifier.",
+        n.raw.slice(3, -1),
+      );
+    },
+    onAlternativeEnter(n) {
+      const siblings = n.parent.alternatives;
+      if (!siblings || siblings.length !== 2 || siblings[0] !== n) return;
+      const b = siblings[1],
+        prefix = n.raw.slice(0, -1);
+      if (
+        /^[a-zA-Z]{2,64}$/.test(n.raw) &&
+        /^[a-zA-Z]+$/.test(b.raw) &&
+        b.raw.slice(0, -1) === prefix &&
+        n.raw !== b.raw
+      )
+        rule(
+          { ...n, end: b.end },
+          "Factor a shared prefix",
+          "These two literal alternatives differ only in the final letter.",
+          prefix + "[" + n.raw.at(-1) + b.raw.at(-1) + "]",
+        );
+    },
     onBackreferenceEnter(n) {
       if (typeof n.ref === "number") numericRef = true;
     },
@@ -73,6 +127,13 @@ export function lint(
         );
     },
     onCharacterClassEnter(n) {
+      if (n.raw === "[0-9]" && n.parent.type !== "CharacterClass")
+        rule(
+          n,
+          "Use the digit shorthand",
+          "JavaScript matches exactly ASCII digits with either spelling.",
+          "\\d",
+        );
       if (
         !n.negate &&
         /^\[(?:a-zA-Z|A-Za-z)0-9_\]$/.test(n.raw) &&
@@ -104,6 +165,16 @@ export function lint(
       }
     },
     onQuantifierEnter(n) {
+      const form = n.raw.slice(n.element.raw.length);
+      if (/^\{(?:1,|0,1|0,)\}\??$/.test(form))
+        rule(
+          n,
+          "Shorten a quantifier",
+          "The shorthand preserves both repetition bounds and greediness.",
+          n.element.raw +
+            (n.min ? "+" : n.max === 1 ? "?" : "*") +
+            (n.greedy ? "" : "?"),
+        );
       if (n.min !== 1 || n.max !== 1) return;
       // Removing the separator can turn a backreference and digit into
       // a different escape, or complete a legacy escape such as \x41.
@@ -142,7 +213,12 @@ export function lint(
 
 export type Candidate = { input: string; reason: string; matched: boolean };
 // Build short witnesses from the syntax tree, then use the native engine as the oracle.
-export function generate(pattern: string, flags: string, text: string) {
+export function generate(
+  pattern: string,
+  flags: string,
+  text: string,
+  target?: string,
+) {
   if (!pattern) throw Error("Enter an expression first.");
   const re = new RegExp(pattern, flags);
   const tree = new RegExpParser().parsePattern(pattern, 0, pattern.length, {
@@ -160,7 +236,35 @@ export function generate(pattern: string, flags: string, text: string) {
       inputs.set(input, reason);
   }
   const seeds = new Set<string>();
-  for (let variant = 0; variant < 6; variant++) {
+  type Probe = { node: AST.Node; count: number; reason: string };
+  const probes: Probe[] = [];
+  function probe(node: AST.Node, count: number, reason: string) {
+    if (count < 0 || count > 256) return;
+    const start = node.type === "Quantifier" ? node.element.end : node.start;
+    const item = { node, count, reason };
+    if (target === start + "-" + node.end) probes.unshift(item);
+    else if (probes.length < 12) probes.push(item);
+  }
+  visitRegExpAST(tree, {
+    onQuantifierEnter(n) {
+      for (const [count, label] of [
+        [n.min - 1, "Below minimum"],
+        [n.min, "Minimum"],
+        [n.max, "Maximum"],
+        [n.max + 1, "Above maximum"],
+        [n.min + 1, "One above minimum"],
+      ] as const)
+        probe(n, count, label + " · " + n.raw + " × " + count);
+    },
+    onAlternativeEnter(n) {
+      const all = n.parent.alternatives;
+      if (all && all.length > 1)
+        probe(n, all.indexOf(n), "Branch · " + (n.raw || "empty"));
+    },
+  });
+  for (let pass = 0; pass < 6 + probes.length; pass++) {
+    const probeCase = probes[pass - 6],
+      variant = pass < 6 ? pass : 0;
     let budget = 2048;
     const captured = new Map<AST.CapturingGroup, string>();
     function sample(n: AST.Node): string {
@@ -175,21 +279,30 @@ export function generate(pattern: string, flags: string, text: string) {
         case "Pattern":
         case "Group":
         case "CapturingGroup": {
-          const branch = n.alternatives[variant % n.alternatives.length];
+          const branch =
+            n.alternatives.find(
+              (a) =>
+                probeCase &&
+                a.start <= probeCase.node.start &&
+                a.end >= probeCase.node.end,
+            ) ?? n.alternatives[variant % n.alternatives.length];
           const value = branch.elements.map(sample).join("").slice(0, 256);
           if (n.type === "CapturingGroup") captured.set(n, value);
           return value;
         }
         case "Quantifier": {
           const unit = sample(n.element);
-          const count = [
-            Math.max(n.min, Math.min(1, n.max)),
-            n.min,
-            Math.min(n.max, n.min + 1),
-            Math.min(n.max, 8),
-            Math.max(0, n.min - 1),
-            Number.isFinite(n.max) ? n.max + 1 : 3,
-          ][variant];
+          const count =
+            probeCase?.node === n
+              ? probeCase.count
+              : [
+                  Math.max(n.min, Math.min(1, n.max)),
+                  n.min,
+                  Math.min(n.max, n.min + 1),
+                  Math.min(n.max, 8),
+                  Math.max(0, n.min - 1),
+                  Number.isFinite(n.max) ? n.max + 1 : 3,
+                ][variant];
           return unit.repeat(Math.min(count, 256)).slice(0, 256);
         }
         case "Backreference":
@@ -223,6 +336,15 @@ export function generate(pattern: string, flags: string, text: string) {
       }
     }
     const seed = sample(tree);
+    if (probeCase) {
+      if (
+        seed.length < 256 &&
+        !seed.includes("\r") &&
+        !inputs.get(seed)?.includes(" · ")
+      )
+        inputs.set(seed, probeCase.reason);
+      continue;
+    }
     add(
       seed,
       [
@@ -237,6 +359,21 @@ export function generate(pattern: string, flags: string, text: string) {
     if (variant < 3) seeds.add(seed);
   }
   add("", "Empty input");
+  const typical = [...seeds][0] ?? "";
+  add(" \t", "Whitespace only");
+  add(
+    typical.replace(/\d/g, (d) => String.fromCharCode(65296 + Number(d))),
+    "Full-width digits",
+  );
+  add(typical + "\u200b", "Zero-width space");
+  add(typical + " ", "Trailing space");
+  add(typical + "\n", "Trailing newline");
+  add("!\n" + typical + "\n!", "Embedded line");
+  add(typical.replace(/[-_:/. ,@]/, ""), "Missing delimiter");
+  add(typical.replace(/[-_:/. ,@]/, "$&$&"), "Repeated delimiter");
+  add(typical.toLowerCase(), "Lowercase");
+  add(typical.toUpperCase(), "Uppercase");
+  add(typical + "🙂", "Unicode suffix");
   add("!", "Punctuation");
   add(text, "Current input");
   for (const seed of seeds) {

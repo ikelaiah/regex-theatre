@@ -12,7 +12,7 @@ import {
 import { verifyEdit } from "./check-edit";
 import { narrate } from "./director-model";
 
-it("compares native ranges and Trace on 600 deterministic cases", () => {
+it("compares native ranges and Trace on 1080 deterministic cases", () => {
   const patterns = [
     "a",
     "a*?",
@@ -35,7 +35,17 @@ it("compares native ranges and Trace on 600 deterministic cases", () => {
     "\\s+",
     ".",
   ];
-  const inputs = ["", "ab", "baa", "A\nb", "😀aK"];
+  const inputs = [
+    "",
+    "ab",
+    "baa",
+    "A\nb",
+    "😀aK",
+    "aabb",
+    "ab a",
+    "aaabbb",
+    "Ω\t9",
+  ];
   let count = 0;
   for (const pattern of patterns)
     for (const flags of ["", "g", "gi", "gm", "gu", "y"])
@@ -53,7 +63,7 @@ it("compares native ranges and Trace on 600 deterministic cases", () => {
         );
         count++;
       }
-  expect(count).toBe(600);
+  expect(count).toBe(1080);
 });
 it("checks every recipe with both examples", () => {
   expect(recipes.length).toBe(40);

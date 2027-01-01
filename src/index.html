@@ -180,6 +180,7 @@
         <div id="coachBar">
           <button
             id="lintToggle"
+            title="Linter and refactoring suggestions"
             aria-expanded="false"
             aria-controls="lintList"
           >
@@ -208,7 +209,9 @@
               Tools <i data-lucide="chevron-down"></i>
             </button>
             <div class="menu" id="toolsList" hidden>
-              <button id="recipes">Recipe library</button
+              <button id="refactor">Refactoring suggestions</button
+              ><button id="report">Investigation report</button
+              ><button id="recipes">Recipe library</button
               ><button id="builder">
                 <i data-lucide="plus"></i>Pattern builder
               </button>
@@ -482,7 +485,8 @@
             <button id="suiteTop">Suite tools</button>
           </div>
           <div class="workLine">
-            <button id="generate">Generate cases</button
+            <button id="coverage">Coverage</button
+            ><button id="generate">Generate cases</button
             ><button id="suiteSample">Try an order ID example</button>
           </div>
           <div class="fine">
@@ -582,7 +586,8 @@
           <section class="work" id="replacePanel" hidden>
             <div class="workHead">
               <h2><label for="template">Replacement</label></h2>
-              <button id="replaceSample">Try a name swap</button>
+              <button id="debugReplace">Debug replacement</button
+              ><button id="replaceSample">Try a name swap</button>
             </div>
             <div class="workPad">
               <textarea
@@ -766,7 +771,7 @@
         </section>
       </div>
       <footer>
-        <span>Regex Theatre · v1.6.0</span
+        <span>Regex Theatre · v1.7.0</span
         ><label id="resizeLabel"
           >Editor width
           <input

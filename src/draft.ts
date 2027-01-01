@@ -65,6 +65,10 @@ export function createDraftGuard(
   }
 
   return {
+    discard() {
+      loading = true;
+      window.removeEventListener("beforeunload", warn);
+    },
     sync,
     accept,
     loadedSample() {

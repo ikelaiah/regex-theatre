@@ -185,7 +185,13 @@
           >
             <i data-lucide="scan-search"></i>Linter <span id="lintCount"></span>
           </button>
-          <button id="versionsButton" aria-haspopup="dialog">Versions</button>
+          <button
+            id="commands"
+            title="Commands · Ctrl or ⌘ K"
+            aria-haspopup="dialog"
+          >
+            Commands <kbd>⌘ K</kbd>
+          </button>
           <button
             id="historyButton"
             aria-haspopup="dialog"
@@ -202,7 +208,8 @@
               Tools <i data-lucide="chevron-down"></i>
             </button>
             <div class="menu" id="toolsList" hidden>
-              <button id="builder">
+              <button id="recipes">Recipe library</button
+              ><button id="builder">
                 <i data-lucide="plus"></i>Pattern builder
               </button>
               <button id="library">
@@ -301,7 +308,9 @@
         <button data-mode="suite" aria-pressed="false">
           <i data-lucide="list-checks"></i>Test Suite
         </button>
-        <button data-mode="learn" aria-pressed="false">
+        <button data-mode="files" aria-pressed="false">
+          <i data-lucide="upload"></i>Files</button
+        ><button data-mode="learn" aria-pressed="false">
           <i data-lucide="book-open"></i>Learn</button
         ><button
           id="compareToggle"
@@ -311,6 +320,48 @@
           <i data-lucide="git-compare"></i>Compare
         </button>
       </div>
+      <section id="files" class="work" hidden>
+        <div class="workHead">
+          <h2>Local files</h2>
+          <button id="clearFiles">Clear files</button>
+        </div>
+        <div class="workPad">
+          <div id="dropZone">
+            <strong>Drop UTF-8 text files here</strong>
+            <span>Up to 10 files · 10 MB each · 25 MB total</span>
+            <input
+              id="fileInput"
+              hidden
+              type="file"
+              multiple
+              autocomplete="off"
+            /><button id="pickFiles" class="outline">Choose files</button>
+          </div>
+          <div class="toolRow">
+            <select id="fileMode" aria-label="Matching mode">
+              <option value="line">Line by line</option>
+              <option value="whole">Whole file</option></select
+            ><button id="runFiles" class="primary">Run scan</button
+            ><button id="cancelFiles" hidden>Cancel scan</button
+            ><span id="fileStatus" role="status"></span>
+          </div>
+          <p class="fine">
+            Uses the expression above. Enable g for all matches per line or
+            file. Line numbers refer to match starts. Files stay in this tab and
+            are excluded from drafts.
+          </p>
+          <ul id="fileList"></ul>
+          <div id="fileResults"></div>
+          <details>
+            <summary>Scan and export limits</summary>
+            Each worker gets 750 ms per file. Scans stop at 50,000 matches or
+            200,000 individual lines. Results retain up to 1,000 matching and
+            1,000 unmatched rows per file within a shared 500,000-character
+            budget. Whole-file mode reports an unmatched file as one row.
+            Offsets use UTF-16.
+          </details>
+        </div>
+      </section>
       <section id="learn" class="work" hidden>
         <div class="workHead">
           <h2>Practice room</h2>
@@ -515,6 +566,7 @@
                 aria-expanded="true"
               >
                 Hide analysis</button
+              ><button id="captures">Capture table</button
               ><button id="shortcuts">Shortcuts</button>
             </div>
             <div hidden id="invisibles">
@@ -713,6 +765,19 @@
           </div>
         </section>
       </div>
+      <footer>
+        <span>Regex Theatre · v1.6.0</span
+        ><label id="resizeLabel"
+          >Editor width
+          <input
+            type="range"
+            id="split"
+            aria-label="Editor width"
+            min="38"
+            max="65"
+            value="59" /></label
+        ><button id="clearSession">Clear all session data</button>
+      </footer>
     </main>
     <dialog>
       <div class="heading">
@@ -720,6 +785,13 @@
         <button aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <article></article>
+    </dialog>
+    <dialog class="work" id="workshop" aria-labelledby="workshopTitle">
+      <div class="workHead">
+        <h2 id="workshopTitle"></h2>
+        <button id="closeWorkshop">Close</button>
+      </div>
+      <div class="workPad" id="workshopBody"></div>
     </dialog>
     <dialog class="work" id="coach" aria-labelledby="coachTitle">
       <div class="workHead">
@@ -737,7 +809,8 @@
       </div>
       <div class="workPad">
         <div class="coachLine">
-          <button id="undoVersion">Undo</button
+          <button id="backDrafts">Full drafts</button
+          ><button id="undoVersion">Undo</button
           ><button id="redoVersion">Redo</button
           ><button id="bookmark">Bookmark current</button
           ><button id="clearVersions">Clear history</button>
@@ -776,7 +849,9 @@
           <button id="importDraft">Import draft</button>
         </div>
         <div>
-          <button id="keepDraft">Keep in this tab</button
+          <button id="versionsButton" aria-haspopup="dialog">
+            Pattern versions</button
+          ><button id="keepDraft">Keep in this tab</button
           ><span id="capacity"></span>
         </div>
         <div role="status" id="historyStatus"></div>

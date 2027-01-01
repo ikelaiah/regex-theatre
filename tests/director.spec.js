@@ -36,6 +36,7 @@ test("history restores flags, keeps bookmarks, compares and clears", async ({
   page,
 }) => {
   await page.fill("#pattern", "first");
+  await page.click("#historyButton");
   await page.click("#versionsButton");
   await page.click("#bookmark");
   await page.click("#closeVersions");
@@ -55,15 +56,18 @@ test("history restores flags, keeps bookmarks, compares and clears", async ({
   await expect(page.locator("#pattern")).toHaveValue("first");
   await expect(page.locator("#patternB")).toHaveValue("second");
   await expect(page.locator("#flagsB")).toHaveValue("gi");
+  await page.click("#historyButton");
   await page.click("#versionsButton");
   await page.click("#clearVersions");
   await expect(page.locator("#versionList")).not.toContainText("first");
   await page.uncheck("#tracking");
   await page.click("#closeVersions");
   await page.fill("#pattern", "private");
+  await page.click("#historyButton");
   await page.click("#versionsButton");
   await expect(page.locator("#versionList")).toHaveText("History is off.");
   await page.reload();
+  await page.click("#historyButton");
   await page.click("#versionsButton");
   await expect(page.locator("#versionList")).not.toContainText("private");
 });
@@ -75,9 +79,7 @@ test("visual diff shows regressions and newly accepted inputs", async ({
   await page.click("#compareToggle");
   await page.fill("#patternB", "^ORD-(?<id>\\d{4,5})$");
   await expect(page.locator("#patternDiff ins")).toHaveText(",5");
-  await expect(page.locator("#suiteDiff")).toContainText(
-    "New match · Fixed",
-  );
+  await expect(page.locator("#suiteDiff")).toContainText("New match · Fixed");
   await page.click("#swapPatterns");
   await expect(page.locator("#suiteDiff")).toContainText(
     "Lost match · Regression",

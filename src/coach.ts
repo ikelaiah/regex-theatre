@@ -58,9 +58,21 @@ export function createCoach(
     list.hidden = !list.hidden;
     toggle.setAttribute("aria-expanded", String(!list.hidden));
   };
+  let verifyStop: (() => void) | undefined;
+  let pending: HTMLButtonElement | undefined;
+  function cancelCheck() {
+    verifyStop?.();
+    verifyStop = undefined;
+    if (pending) {
+      pending.disabled = false;
+      pending.textContent = "Check impact";
+      pending = undefined;
+    }
+  }
   let ready = false;
   let renderCode: (() => void) | undefined;
   function reset() {
+    cancelCheck();
     ready = false;
     count.textContent = "";
     list.textContent = pattern.value
@@ -114,11 +126,58 @@ export function createCoach(
       if (h.replacement !== undefined) {
         const proposed =
           source.slice(0, h.start) + h.replacement + source.slice(h.end);
-        if (proposed.length <= pattern.maxLength)
+        if (proposed.length <= pattern.maxLength) {
+          const impact =
+            h.level === "Info"
+              ? "Changes capture numbering and may affect replacements"
+              : h.level === "Warning"
+                ? "May change matches or captures"
+                : "Simplification · verify against examples";
+          const status = el("p", impact, "impact");
+          status.setAttribute("role", "status");
+          status.dataset.impact = impact;
+          const check = action("Check impact", () => {
+            if (pending === check) {
+              cancelCheck();
+              status.textContent = impact;
+              return;
+            }
+            cancelCheck();
+            const suite = work.suite(),
+              template = get<HTMLTextAreaElement>("template").value;
+            const snapshot = JSON.stringify([suite, template]);
+            pending = check;
+            check.textContent = "Cancel check";
+            const finish = (msg: string) => {
+              cancelCheck();
+              status.textContent =
+                JSON.stringify([
+                  work.suite(),
+                  get<HTMLTextAreaElement>("template").value,
+                ]) === snapshot
+                  ? msg
+                  : "Inputs changed. Check again.";
+            };
+            verifyStop = startJob(
+              {
+                ...suite,
+                mode: "verify",
+                proposed,
+                text: subject.value,
+                template,
+              },
+              ({ data }) => finish(data.error || data.report),
+              finish,
+              "Check timed out. No equivalence established.",
+            );
+          });
+          row.append(status);
           tools.append(
+            check,
             action("Try in Compare", () => work.preview(proposed), "primary"),
             el("code", h.replacement || "Remove duplicate"),
           );
+        }
       }
     }
   }

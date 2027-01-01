@@ -222,7 +222,7 @@ test("generator filters preserve picks and bulk actions respect the filter", asy
   expect(
     await page.locator(".candidate input:checked").count(),
   ).toBeGreaterThan(matches);
-  await page.getByText("Clear all").click();
+  await page.getByText("Clear all", { exact: true }).click();
   await expect(page.locator(".candidate input:checked")).toHaveCount(0);
 });
 test("missing captures explain literal replacement tokens", async ({

@@ -33,6 +33,7 @@ export function lint(
   const branches = tree.alternatives;
   if (
     branches.length > 1 &&
+    branches.every((a) => a.elements.some((n) => n.type !== "Assertion")) &&
     branches[0].elements[0]?.raw === "^" &&
     branches.at(-1)?.elements.at(-1)?.raw === "$" &&
     branches.every((a, i) =>

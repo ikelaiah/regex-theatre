@@ -1,3 +1,8 @@
+declare const FileReaderSync: {
+  new (): { readAsArrayBuffer(file: File): ArrayBuffer };
+};
+import { scanFile } from "./workshop-model";
+import { verifyEdit } from "./check-edit";
 import { narrate } from "./director-model";
 import { generate, lint } from "./coach-engine";
 import { replaceText, runSuite, compareInput } from "./workbench";
@@ -7,10 +12,35 @@ import { evaluate } from "./engine";
 import { simulate } from "./trace";
 import { inspect, summarize } from "./analysis";
 onmessage = ({
-  data: { pattern, flags, text, native, mode, selection, cases, template },
+  data: {
+    pattern,
+    flags,
+    text,
+    native,
+    mode,
+    selection,
+    cases,
+    template,
+    file,
+    byLine,
+    proposed,
+  },
 }) => {
   let partial: ReturnType<typeof summarize> | undefined;
   try {
+    if (mode === "file") {
+      const reader = new FileReaderSync();
+      const bytes = reader.readAsArrayBuffer(file);
+      const value = new TextDecoder("utf-8", {
+        fatal: true,
+        ignoreBOM: true,
+      }).decode(bytes);
+      return postMessage(scanFile(file.name, value, pattern, flags, byLine));
+    }
+    if (mode === "verify")
+      return postMessage({
+        report: verifyEdit(pattern, proposed, flags, text, cases, template),
+      });
     if (mode === "generate")
       return postMessage({ candidates: generate(pattern, flags, text) });
     if (mode === "replace")

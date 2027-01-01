@@ -16,6 +16,13 @@ export function narrate(tree: AST.Pattern, flags: string) {
     d: "Return match and capture indices",
   };
   for (const f of flags) if (descriptions[f]) say(tree, descriptions[f] + ". ");
+  if (/[uv]/.test(flags) && flags.includes("i"))
+    say(
+      tree,
+      "Unicode case folding can also match letters outside the written ranges. ",
+    );
+  if (flags.includes("g") && flags.includes("y"))
+    say(tree, "Stop at the first gap between matches. ");
   let capture = 0;
   const whole =
     tree.alternatives.length === 1 &&
@@ -24,6 +31,9 @@ export function narrate(tree: AST.Pattern, flags: string) {
     tree.alternatives[0].elements.at(-1)?.raw === "$";
   function simple(node: AST.Element) {
     const atom = node.type === "Quantifier" ? node.element : node;
+    if (atom.type === "CharacterSet" && atom.kind === "property") {
+      return undefined;
+    }
     const terms: Record<string, string> = {
       "\\d": "ASCII digit",
       "[0-9]": "ASCII digit",
@@ -89,7 +99,11 @@ export function narrate(tree: AST.Pattern, flags: string) {
   ) {
     if (n.alternatives.length > 1) say(n, "Try the alternatives in order. ");
     n.alternatives.forEach((a, i) => {
-      if (i) say({ start: a.start - 1, end: a.start }, "Or try this branch. ");
+      if (i)
+        say(
+          { start: a.start - 1, end: a.start },
+          "If the previous branch fails, try this alternative. ",
+        );
       if (!a.elements.length) say(a, "Match empty text. ");
       for (let j = 0; j < a.elements.length; j++) {
         const atom = a.elements[j];
@@ -170,7 +184,16 @@ export function narrate(tree: AST.Pattern, flags: string) {
             ? "Start capture " + name + ". "
             : "Start a non-capturing group. ",
         );
+        const outer = flags;
+        if (n.type === "Group" && n.modifiers) {
+          say(n, "This group changes local flags " + n.modifiers.raw + ". ");
+          const [on, off = ""] = n.modifiers.raw.split("-");
+          flags = [...new Set(flags + on)]
+            .filter((f) => !off.includes(f))
+            .join("");
+        }
         sequence(n);
+        flags = outer;
         say(n, name ? "Save this text as " + name + ". " : "End the group. ");
         break;
       }
@@ -195,6 +218,7 @@ export function narrate(tree: AST.Pattern, flags: string) {
             ". ",
         );
         describe(n.element);
+        say(n, "End the repeated part. ");
         break;
       }
       case "Backreference":
@@ -202,14 +226,24 @@ export function narrate(tree: AST.Pattern, flags: string) {
           n,
           "Match the text of capture " +
             n.ref +
-            " or empty text if it has not participated. ",
+            " at this position, or empty text if the capture did not participate. ",
         );
         break;
       case "Character":
         say(n, "Match " + JSON.stringify(String.fromCodePoint(n.value)) + ". ");
         break;
       default: {
-        say(n, "Match a member of the set " + n.raw + ". ");
+        if (n.type === "CharacterSet" && n.kind === "property")
+          say(
+            n,
+            "Match " +
+              (n.negate ? "outside" : "within") +
+              " the Unicode property " +
+              n.key +
+              (n.value ? " = " + n.value : "") +
+              ". ",
+          );
+        else say(n, "Match a member of the set " + n.raw + ". ");
       }
     }
   }

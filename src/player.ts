@@ -100,7 +100,22 @@ export function createPlayer() {
   }
   function start() {
     if (!result) return;
+    cancel();
     message("Preparing simulation…");
+    const abort = document.createElement("button");
+    abort.textContent = "Cancel simulation";
+    function failed(reason: string) {
+      message(reason);
+      const retry = document.createElement("button");
+      retry.textContent = "Retry simulation";
+      retry.onclick = start;
+      get("notice").append(retry);
+    }
+    abort.onclick = () => {
+      cancel();
+      failed("Simulation canceled.");
+    };
+    get("notice").append(abort);
     const { names, hits, limited } = result;
     stopTrace = startJob(
       {
@@ -110,13 +125,13 @@ export function createPlayer() {
         native: { names, hits, limited },
       },
       ({ data }) => {
-        if (data.error) return message(data.error);
+        if (data.error) return failed(data.error);
         steps = data;
         timeline.max = String(steps.length - 1);
         message("");
         render(0);
       },
-      message,
+      failed,
       "Trace stopped after 750 ms. Try a shorter test string.",
     );
   }

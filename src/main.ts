@@ -4,6 +4,7 @@ import { createDraftGuard } from "./draft";
 import { createCoach } from "./coach";
 import { createWorkspace } from "./workspace";
 import "./workspace.css";
+import { setupWorkshop } from "./workshop";
 import { createPlayer } from "./player";
 import {
   createIcons,
@@ -866,7 +867,9 @@ function traceAvailability(available: boolean) {
     else control.setAttribute("aria-describedby", "error");
   }
 }
+const workshop = setupWorkshop(workspace, load, () => guard.discard());
 function update(lesson = false) {
+  workshop.reset();
   coach.reset();
   director.reset();
   workspace.showSubstitutions();
@@ -958,7 +961,12 @@ function update(lesson = false) {
     player.diagram.error();
     player.inspector.fail(msg);
     player.reset("Resolve the error above to trace this expression.");
-    if (msg.includes("stopped after")) player.explanation.timeout();
+    if (msg.includes("stopped after")) {
+      player.explanation.timeout();
+      const retry = element("button", "Retry matching");
+      retry.onclick = () => update();
+      $("#error").append(retry);
+    }
   }
   if (!pattern.value) {
     if ($("#traceTab").getAttribute("aria-selected") === "true")
@@ -992,6 +1000,7 @@ function update(lesson = false) {
         drawTokens(data.tokens);
         player.diagram.ready(data.tokens);
         workspace.showSubstitutions(data.names);
+        workshop.ready(data);
         showMatches(data);
         player.ready(data, active);
         if (lesson) {

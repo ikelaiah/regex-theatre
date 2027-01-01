@@ -239,7 +239,22 @@ export function createInspector(jump: (steps: Step[], index: number) => void) {
         document.getElementById("patternB")!.focus({ preventScroll: true });
       }),
     );
-    if (pending) measured.append(el("p", "Counting simulated steps…"));
+    if (pending)
+      measured.append(
+        el("p", "Counting simulated steps…"),
+        action("Cancel simulation", () => {
+          jobs.forEach((cancel) => cancel());
+          jobs.clear();
+          metrics({ error: "Simulation canceled." });
+        }),
+      );
+    if (report.error && original)
+      measured.append(
+        action("Retry simulation", () => {
+          requested = false;
+          measure();
+        }),
+      );
     if (report.error)
       measured.append(
         el(
@@ -254,7 +269,7 @@ export function createInspector(jump: (steps: Step[], index: number) => void) {
       measured.append(
         el(
           "p",
-          "One local run including match collection" +
+          "Native JavaScript · One local run including match collection" +
             (original.limited ? " up to the result limit" : "") +
             ". Times vary. Step and backtrack counts come from the simulation.",
         ),
@@ -272,7 +287,14 @@ export function createInspector(jump: (steps: Step[], index: number) => void) {
         (100 * spot.count) / summary.retries + "%",
       );
       line.append(
-        el("code", token),
+        action(
+          token || "Empty",
+          () => {
+            pattern.focus();
+            pattern.setSelectionRange(spot.start, spot.end);
+          },
+          "spotToken",
+        ),
         el("span", "at " + spot.start),
         fill,
         el("b", String(spot.count)),

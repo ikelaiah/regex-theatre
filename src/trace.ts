@@ -56,12 +56,11 @@ export function simulate(
   onLimit?: (partial: Step[]) => void,
   startAt = 0,
 ) {
-  if (
-    native.limited ||
-    native.names.length > 64 ||
-    source.length > 1024 ||
-    text.length > 4096
-  )
+  if (native.limited)
+    throw Error(
+      "Incomplete native results. Shorten the test string before tracing.",
+    );
+  if (native.names.length > 64 || source.length > 1024 || text.length > 4096)
     throw Error(limit);
   const unicode = flags.includes("u") || flags.includes("v");
   const tree = new RegExpParser().parsePattern(source, 0, source.length, {
@@ -108,7 +107,9 @@ export function simulate(
   ) {
     if (steps.length >= 4000) {
       onLimit?.(steps);
-      throw Error(limit);
+      throw Error(
+        "This simulation is too large. Stopped at 4,000 steps before verification.",
+      );
     }
     steps.push({
       kind,

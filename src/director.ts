@@ -152,7 +152,12 @@ function historyTools(
   };
   btn("undoVersion").onclick = () => move(cursor - 1);
   btn("redoVersion").onclick = () => move(cursor + 1);
+  btn("backDrafts").onclick = () => {
+    modal.close();
+    btn("historyButton").click();
+  };
   btn("versionsButton").onclick = () => {
+    get<HTMLDialogElement>("draftHistory").close();
     draw();
     modal.showModal();
   };
@@ -409,7 +414,7 @@ export function createDirector(
   btn("shortcuts").onclick = () =>
     info(
       "Keyboard shortcuts",
-      "Alt + P    Focus the expression\nAlt + I     Inspect characters\nAlt + H    Pattern history\nAlt + Z / Y    Undo / redo a version\nAlt + F    Focus mode\nEscape    Exit focus mode\n← / →    Explore characters in the inspector",
+      "Ctrl / ⌘ + K    Search commands\nAlt + P    Focus the expression\nAlt + I     Inspect characters\nAlt + H    Pattern history\nAlt + Z / Y    Undo / redo a version\nAlt + F    Focus mode\nEscape    Exit focus mode\n← / →    Explore characters in the inspector",
     );
   document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || e.isComposing) return;

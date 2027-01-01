@@ -174,13 +174,15 @@ export function createWorkspace(
     main.dataset.workspace = mode;
     get("suite").hidden = !suite;
     get("learn").hidden = mode !== "learn";
-    document.querySelector<HTMLElement>(".columns")!.hidden = suite;
+    get("files").hidden = mode !== "files";
+    document.querySelector<HTMLElement>(".columns")!.hidden =
+      suite || mode === "files";
     get("replacePanel").hidden = get("guidePanel").hidden = !replace;
     document.querySelector<HTMLElement>(".breakdown")!.hidden = replace;
     get("investigation").hidden = replace;
 
     if (mode !== "investigate") button("matchesTab").click();
-    if (replace) toggle(false);
+    if (replace || mode === "files") toggle(false);
     else refresh();
     if (returning) {
       if (returning.comparing) toggle(true, false);
@@ -851,6 +853,9 @@ export function createWorkspace(
       );
   }
   function refresh() {
+    document
+      .querySelectorAll<HTMLElement>("#lintList [data-impact]")
+      .forEach((n) => (n.textContent = n.dataset.impact!));
     updateInspection();
     checkDraft();
     clearTimeout(delay);
@@ -936,6 +941,9 @@ export function createWorkspace(
     draftPattern,
     showSubstitutions,
     remember,
+    recipeSuite(data: Suite) {
+      if (apply(data)) setMode("suite");
+    },
     applySuite(data: Suite) {
       if (!apply(data, true)) return false;
       setMode("suite");
@@ -993,17 +1001,17 @@ export function createWorkspace(
     compareVersions(a: string[], b: string[]) {
       if (inspection?.a) setMode("suite");
       if (!keep()) return;
-      if (mode === "replace") setMode("investigate");
+      if (mode === "replace" || mode === "files") setMode("investigate");
       load(["", a[0], a[1], subject.value]);
       other.value = b[0];
       options.value = b[1];
       toggle(true);
     },
-    preview(value: string) {
+    preview(value: string, recipeFlags?: string) {
       if (inspection?.a) setMode("suite");
       if (
         (other.value || options.value) &&
-        (options.value !== flags() ||
+        (options.value !== (recipeFlags ?? flags()) ||
           (other.value !== pattern.value && other.value !== value)) &&
         (!confirm(
           "Save the current comparison in History and replace Pattern B and its flags with this suggestion?",
@@ -1011,9 +1019,9 @@ export function createWorkspace(
           !keep())
       )
         return;
-      if (mode === "replace") setMode("investigate");
+      if (mode === "replace" || mode === "files") setMode("investigate");
       other.value = value;
-      options.value = flags();
+      options.value = recipeFlags ?? flags();
       toggle(true);
       compare.scrollIntoView({ block: "nearest" });
     },

@@ -34,9 +34,16 @@ export function snippet(
   const line = (name: string, value: string) =>
     "const " + name + (ts ? ": string" : "") + " = " + quote(value) + ";\n";
   if (tests) {
-    const blocks = cases.map(({ input, kind, group, value }, i) => {
+    const blocks = cases.map(({ input, kind, group, value, template }, i) => {
       let test = "";
-      if (kind === "count")
+      if (kind === "replace")
+        test =
+          "assert.equal(input.replace(pattern, " +
+          quote(template!) +
+          "), " +
+          quote(value) +
+          ");";
+      else if (kind === "count")
         test =
           "assert.equal(" +
           (flags.includes("g")

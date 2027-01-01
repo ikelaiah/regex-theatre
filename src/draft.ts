@@ -42,6 +42,7 @@ export function createDraftGuard(
           row.input !== saved.input ||
           row.kind !== saved.kind ||
           row.value !== saved.value ||
+          row.template !== saved.template ||
           row.group !== saved.group
         );
       })

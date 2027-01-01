@@ -121,6 +121,7 @@ export function setupDraftImport(
             JSON.stringify(c.input) +
             "\n" +
             kinds[c.kind] +
+            (c.kind === "replace" ? " " + JSON.stringify(c.template) : "") +
             (c.kind === "capture" ? " " + c.group : "") +
             (["none", "match"].includes(c.kind)
               ? ""

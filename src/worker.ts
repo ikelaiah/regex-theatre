@@ -1,3 +1,4 @@
+import { coverage, investigate, debugReplacement } from "./rehearsal-model";
 declare const FileReaderSync: {
   new (): { readAsArrayBuffer(file: File): ArrayBuffer };
 };
@@ -24,10 +25,30 @@ onmessage = ({
     file,
     byLine,
     proposed,
+    target,
+    other,
+    otherFlags,
   },
 }) => {
   let partial: ReturnType<typeof summarize> | undefined;
   try {
+    if (mode === "coverage")
+      return postMessage(coverage({ version: 1, pattern, flags, cases }));
+    if (mode === "report")
+      return postMessage(
+        investigate({
+          version: 1,
+          pattern,
+          flags,
+          cases,
+          text,
+          other,
+          otherFlags,
+          template,
+        }),
+      );
+    if (mode === "debugReplace")
+      return postMessage(debugReplacement(pattern, flags, text, template));
     if (mode === "file") {
       const reader = new FileReaderSync();
       const bytes = reader.readAsArrayBuffer(file);
@@ -42,7 +63,9 @@ onmessage = ({
         report: verifyEdit(pattern, proposed, flags, text, cases, template),
       });
     if (mode === "generate")
-      return postMessage({ candidates: generate(pattern, flags, text) });
+      return postMessage({
+        candidates: generate(pattern, flags, text, target),
+      });
     if (mode === "replace")
       return postMessage(replaceText(pattern, flags, text, template));
     if (mode === "lesson") {

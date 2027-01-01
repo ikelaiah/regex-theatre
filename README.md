@@ -14,6 +14,17 @@ Press **Ctrl+K** or **Cmd+K** to search commands. Try **Search recipes → Logs 
 - CSV, TSV and JSON exports include filtered, retained rows across pages. Spreadsheet exports prefix potential formulas with an apostrophe. JSON preserves original values and distinguishes unmatched groups (`null`) from empty matches (`""`).
 - File selections and scan results stay in memory and are excluded from draft exports. **Clear all session data** resets the tab after confirmation. Downloads and clipboard contents remain under your control.
 
+## Reviewing a pattern before shipping
+
+Try **Test Suite → Try an order ID example**, then edit the pattern to `^(?:ORD|INV|PO)-(?<id>\d{4})$`. Open **Coverage** and select `PO` in the source, railroad or branch list. **Generate edge cases** prioritizes examples for that path. Check the suggested expectation before adding a case. Run coverage again to see which cases used each branch.
+
+- **Coverage** measures alternatives and quantifiers on successful simulated paths. An attempted branch can fail or be discarded during backtracking. The counts show actual repetition numbers, including zero. A failing test can still exercise a path if its input matched. Trace checks each completed simulation against the browser’s match and capture positions. Skipped simulations are listed and unconfirmed paths are marked unknown. Coverage cannot establish that every possible input is handled.
+- **Generate cases** samples individual bounds, alternate branches, removed and repeated separators, case changes, line breaks, whitespace, full-width digits and invisible characters. Candidate values are deterministic and capped at 32 inputs of 256 UTF-16 units each. The browser supplies the observed outcome. You decide which inputs should match.
+- **Tools → Refactoring suggestions** opens the Linter. Rule-based simplifications include ASCII digit classes, common repetition bounds and simple literal alternatives. **Check impact** compares matches, captures, replacement output and suite outcomes. **Try in Compare** stages an edit in B. Review behavior-sensitive changes carefully, especially capture numbering. The examples alone cannot establish equivalence.
+- **Tools → Investigation report** previews Markdown or a standalone, script-free HTML file. Pick sections before downloading. Markdown includes a text representation of the railroad. HTML includes an inline SVG diagram when available. An open comparison includes Pattern B and the changed suite outcomes. Input strings, capture values and case contents require explicit opt-in. File scans are excluded. Review the pattern, explanation, comparison and diagram for embedded secrets before sharing.
+
+These commands are also available through **Ctrl+K** or **Cmd+K**. New analyses use the same local workers and 750 ms execution budget. Close the dialog to cancel. If a large suite times out, retry with fewer or shorter inputs.
+
 ## Draft history
 
 Open **History → Keep current draft** before experimenting. Loading an example also keeps the work you leave, and browsing unedited examples preserves the original draft. History holds up to ten versions in this tab. If it fills up, you can cancel or approve removing the oldest draft. **Discard** asks before deleting a version.
@@ -52,6 +63,8 @@ Substitutions follow JavaScript string replacement rules. For example, `$&` inse
 
 Replacement preview explains references to absent capture groups. JavaScript may keep a token as literal text or substitute an empty string.
 
+Choose **Debug replacement** to step through the template for each match. Hover or focus a token to highlight its source. The after view shows the complete output with the selected expansion highlighted. ∅ marks an empty span. Expand the changes list to review each substitution. The debugger displays up to 1,000 steps. **Add output test** takes a snapshot of the template, input and expected output. Review the expectation before relying on it.
+
 ## Test Suite
 
 Try **Test Suite → Try an order ID example**. The last case intentionally fails. Choose **Jump to first failure** to reach it. Choose **Investigate** on that row to see why, or **Trace** to follow the attempt. Choose **Return to suite** to restore the original test string and focus the same case. If you edit the borrowed input, your edit stays active and the previous input is available in History. Change `{4}` to `{4,5}` in the expression. All six cases should pass.
@@ -62,11 +75,12 @@ Try **Test Suite → Try an order ID example**. The last case intentionally fail
 | No match | No match in the input |
 | First match | The first matched substring equals the expected text exactly |
 | Match count | The number of matches equals the expected whole number. Use `g` to search for more than one. |
+| Replacement output | Applying the case’s own replacement template produces exactly the expected string. Empty output is valid. |
 | Capture | The first match has the specified numbered or named group with the exact expected text. An unmatched group differs from an empty string. |
 
 Use **Add case** or **Add current test string** to build a suite. Each case has its own input. **Undo removal** restores a deleted row and its expectation in place, until the suite is replaced or the tab closes. Edits rerun the suite using the shared pattern and flags. Switching expectation types preserves the text you entered for each type while editing the case. JSON exports include only the active expectation. A case with incomplete counts does not pass. A worker timeout stops the batch. Suites support up to 100 cases with 10,000 UTF-16 units each for input and expected text.
 
-**Export JSON** explicitly downloads a local file containing pattern A, its flags and the cases. **Import JSON** accepts version 1 suite files up to 2 MB and validates them before replacing the suite. For full drafts, choose **Restore full draft** or **Suite only**. Suite only leaves the current test string, comparison and replacement unchanged. The app never automatically saves edits. Keep exported files private if the inputs are sensitive.
+**Export JSON** explicitly downloads a local file containing pattern A, its flags and the cases. **Import JSON** accepts version 1 suite files up to 2 MB and validates them before replacing the suite. For full drafts, choose **Restore full draft** or **Suite only**. Replacement output cases add a required per-case `template` field of up to 4,096 UTF-16 units. Earlier version 1 files still load. Suite only leaves the current test string, comparison and replacement unchanged. The app never automatically saves edits. Keep exported files private if the inputs are sensitive.
 
 ## Compare
 

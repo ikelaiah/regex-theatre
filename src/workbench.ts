@@ -8,10 +8,12 @@ export const kinds = {
   exact: "First match",
   count: "Match count",
   capture: "Capture",
+  replace: "Replacement output",
 };
 export type Case = {
   input: string;
   kind: keyof typeof kinds;
+  template?: string;
   value: string;
   group: string;
 };
@@ -66,6 +68,7 @@ export function readSuite(json: string): Suite | FullDraft {
       typeof row.kind !== "string" ||
       !Object.hasOwn(kinds, row.kind) ||
       !str(row.value, maxInput) ||
+      (row.kind === "replace" && !str(row.template, 4096)) ||
       !str(row.group, 128) ||
       /[\r\n]/.test(row.group)
     )
@@ -77,6 +80,9 @@ export function readSuite(json: string): Suite | FullDraft {
       kind: row.kind,
       value: row.value.replace(/\r\n?/g, "\n"),
       group: row.group,
+      ...(row.kind === "replace"
+        ? { template: row.template!.replace(/\r\n?/g, "\n") }
+        : {}),
     };
   });
   const suite: Suite = {
@@ -124,7 +130,27 @@ export type Outcome = {
   matched?: boolean;
   actual: string;
 };
-export function checkCase(row: Case, result: Result): Outcome {
+export function checkCase(
+  row: Case,
+  result: Result,
+  pattern?: string,
+  flags = "",
+): Outcome {
+  if (row.kind === "replace") {
+    if (pattern === undefined || row.template === undefined)
+      return { pass: null, actual: "Missing replacement settings" };
+    try {
+      const output = replaceText(
+        pattern,
+        flags,
+        row.input,
+        row.template,
+      ).output;
+      return { pass: output === row.value, actual: quote(output) };
+    } catch (e) {
+      return { pass: null, actual: (e as Error).message };
+    }
+  }
   const { hits, limited, names } = result;
   const { kind, value, input, group } = row;
   const first = hits[0];
@@ -172,16 +198,28 @@ export function checkCase(row: Case, result: Result): Outcome {
 export function runSuite(pattern: string, flags: string, cases: Case[]) {
   return cases.map((row) => {
     const result = evaluate(pattern, flags, row.input);
-    return { ...checkCase(row, result), matched: !!result.hits.length };
+    return {
+      ...checkCase(row, result, pattern, flags),
+      matched: !!result.hits.length,
+    };
   });
 }
 
 export type Preview = { output: string; edits: [number, number][] };
+export type Substitution = {
+  match: number;
+  token: string;
+  meaning: string;
+  value: string;
+  source?: [number, number];
+  output: [number, number];
+};
 export function replaceText(
   pattern: string,
   flags: string,
   text: string,
   template: string,
+  steps?: Substitution[],
 ): Preview {
   const { hits, names, limited } = evaluate(pattern, flags, text);
   if (limited)
@@ -205,35 +243,80 @@ export function replaceText(
     append(text.slice(last, start));
     const from = output.length;
     // Track substitution spans while bounding expansion, including repeated prefixes and suffixes.
+    function record(
+      token: string,
+      meaning: string,
+      start: number,
+      source?: [number, number],
+    ) {
+      if (steps && steps.length < 1001)
+        steps.push({
+          match: edits.length + 1,
+          token,
+          meaning,
+          value: output.slice(start),
+          source,
+          output: [start, output.length],
+        });
+    }
+    function literal(s: string) {
+      if (!s) return;
+      const start = output.length;
+      append(s);
+      record(s, "Literal text", start);
+    }
     let pos = 0;
     for (const token of template.matchAll(substitutions)) {
-      append(template.slice(pos, token.index));
+      literal(template.slice(pos, token.index));
+      const at = output.length;
+      let meaning = "Literal dollar",
+        source: [number, number] | undefined;
+      function group(index: number) {
+        source = hit.ranges[index];
+        meaning = source ? "Capture " + index : "Unmatched capture " + index;
+        append(capture(hit, index, text) ?? "");
+      }
       const code = token[1];
       pos = token.index + token[0].length;
       if (code === "$") append("$");
-      else if (code === "&") append(text.slice(start, end));
-      else if (code === "`") append(text.slice(0, start));
-      else if (code === "'") append(text.slice(end));
-      else if (code.startsWith("<")) {
+      else if (code === "&") {
+        meaning = "Full match";
+        source = [start, end];
+        append(text.slice(start, end));
+      } else if (code === "`") {
+        meaning = "Prefix";
+        source = [0, start];
+        append(text.slice(0, start));
+      } else if (code === "'") {
+        meaning = "Suffix";
+        source = [end, text.length];
+        append(text.slice(end));
+      } else if (code.startsWith("<")) {
         const name = code.slice(1, -1);
         const index = name
           ? names.findIndex(
               (n, i) => n === name && hit.ranges[i + 1] !== undefined,
             )
           : -1;
-        if (index >= 0) append(capture(hit, index + 1, text) ?? "");
+        if (index >= 0) group(index + 1);
+        else if (name && names.includes(name)) group(names.indexOf(name) + 1);
+        else meaning = "Missing named capture";
       } else {
         let index = Number(code);
         if (index > names.length && code.length === 2) {
           index = Number(code[0]);
           pos--;
         }
-        if (index > 0 && index <= names.length)
-          append(capture(hit, index, text) ?? "");
-        else append(template.slice(token.index, pos));
+        if (index > 0 && index <= names.length) group(index);
+        else {
+          meaning = "Missing reference · kept literally";
+          append(template.slice(token.index, pos));
+        }
       }
+      record(template.slice(token.index, pos), meaning, at, source);
     }
-    append(template.slice(pos));
+    literal(template.slice(pos));
+    if (!template) record("", "Delete match", from, [start, end]);
     edits.push([from, output.length]);
     last = end;
   }

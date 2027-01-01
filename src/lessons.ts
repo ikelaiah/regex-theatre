@@ -164,6 +164,7 @@ export function createLessons(
         document.createTextNode(
           {
             match: "Match",
+            replace: "Output ",
             none: "No match",
             capture: test.group + " = ",
             count: "Count ",

@@ -1,3 +1,4 @@
+import { setupRehearsal } from "./rehearsal";
 import "./workshop.css";
 import type { createWorkspace } from "./workspace";
 import type { Result } from "./engine";
@@ -36,6 +37,7 @@ export function setupWorkshop(
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
   }
+  setupRehearsal(work, open);
   button("closeWorkshop").onclick = () => modal.close();
   modal.addEventListener("close", () => {
     if (!modal.open) body.replaceChildren();
@@ -191,6 +193,11 @@ export function setupWorkshop(
     document
       .querySelector<HTMLButtonElement>('[data-mode="' + name + '"]')!
       .click();
+  button("refactor").onclick = () => {
+    if (get("lintList").hidden) button("lintToggle").click();
+    button("lintToggle").focus();
+    get("lintList").scrollIntoView({ block: "nearest" });
+  };
   const commands: [string, () => void][] = [
     ["Investigate pattern", () => mode("investigate")],
     [
@@ -211,6 +218,29 @@ export function setupWorkshop(
     ["Open capture table", () => button("captures").click()],
     ["Load local files", () => mode("files")],
     ["Search recipes", () => button("recipes").click()],
+    [
+      "Test coverage",
+      () => {
+        mode("suite");
+        button("coverage").click();
+      },
+    ],
+    [
+      "Generate edge cases",
+      () => {
+        mode("suite");
+        button("generate").click();
+      },
+    ],
+    [
+      "Debug replacement",
+      () => {
+        mode("replace");
+        button("debugReplace").click();
+      },
+    ],
+    ["Investigation report", () => button("report").click()],
+    ["Refactoring suggestions", () => button("refactor").click()],
     ["Replace text", () => mode("replace")],
     ["Open test suite", () => mode("suite")],
     ["Learn with challenges", () => mode("learn")],

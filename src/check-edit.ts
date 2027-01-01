@@ -29,17 +29,20 @@ export function verifyEdit(
     if (JSON.stringify(a.names) !== JSON.stringify(b.names))
       issues.add("Capture numbering or names change");
     if (row) {
-      const before = checkCase(row, a).pass,
-        after = checkCase(row, b).pass;
+      const before = checkCase(row, a, pattern, flags).pass,
+        after = checkCase(row, b, proposed, flags).pass;
       if (before === null || after === null) issues.add("Incomplete tests");
       else if (before && !after) regressed++;
       else if (!before && after) fixed++;
     }
-    if (!i || template) {
+    for (const replacement of new Set([
+      template,
+      ...(row?.kind === "replace" ? [row.template!] : []),
+    ])) {
       try {
         if (
-          replaceText(pattern, flags, input, template).output !==
-          replaceText(proposed, flags, input, template).output
+          replaceText(pattern, flags, input, replacement).output !==
+          replaceText(proposed, flags, input, replacement).output
         )
           issues.add("Replacement output changes");
       } catch {

@@ -1,0 +1,154 @@
+#workshopBody :is(.cueDetail, pre, .cueRail, .reportPreview) {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow: auto;
+  max-height: 38vh;
+  overflow-wrap: anywhere;
+}
+#workshopBody pre {
+  white-space: pre-wrap;
+  font: 14px/1.65 var(--mono);
+}
+#workshopBody mark {
+  background: #ffdb82;
+  color: #3b1524;
+  border-radius: 3px;
+  outline: 2px solid #ffdb82;
+}
+#workshopBody .cueDetail {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-left: 4px solid var(--accent);
+}
+#workshopBody .cueDetail code {
+  flex: 1 1 170px;
+  white-space: pre-wrap;
+}
+#workshopBody :is(.cueList, .reportOptions) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 9px;
+}
+#workshopBody .cueList button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  height: auto;
+}
+#workshopBody .cueList button:is(.unknown, .missed) {
+  border-left: 4px dashed var(--orange);
+}
+#workshopBody .cueList small {
+  color: var(--ink);
+  font-weight: 400;
+}
+#workshopBody [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--white));
+  color: var(--ink);
+}
+#workshop[data-tool="debugReplace"] .toolRow button[data-step] {
+  font: 14px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#workshopBody :is(.cueRail, .reportPreview) text {
+  fill: currentColor;
+  font: 13px var(--mono);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.cueRail svg {
+  display: block;
+  margin: auto;
+  max-width: none;
+}
+.cueRail :is(.covered rect, .wire.covered) {
+  stroke: var(--teal);
+  stroke-width: 3;
+}
+.cueRail :is(.missed rect, .unknown rect, .wire.missed, .wire.unknown) {
+  stroke: var(--orange);
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+}
+.cueRail .stop:is(.picked, :focus-visible) rect {
+  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 18%, var(--white));
+}
+.cueRail [data-route] {
+  cursor: pointer;
+}
+#workshopBody .reportOptions label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+}
+#workshopBody .reportOptions input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: var(--accent);
+}
+#workshopBody .reportPreview pre {
+  max-height: none;
+  border: 0;
+  padding: 0;
+}
+.reportPreview .stop {
+  cursor: default;
+}
+.reportPreview svg {
+  width: 100%;
+}
+@media (max-width: 650px) {
+  #replacePanel .workHead {
+    flex-wrap: wrap;
+  }
+  #replacePanel .workHead h2 {
+    flex-basis: 100%;
+  }
+  #workshopBody .cueDetail {
+    gap: 6px;
+  }
+}
+#workshopBody [aria-pressed="true"]::after {
+  content: none;
+}
+#workshopBody .cueDetail button {
+  white-space: normal;
+}
+#workshopBody .cuePattern button {
+  font: inherit;
+  line-height: 1.8;
+  border-radius: 3px;
+  border: 0;
+  border-bottom: 3px solid var(--teal);
+  padding: 0;
+  min-height: 0;
+  display: inline;
+  color: inherit;
+  white-space: pre-wrap;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+#workshopBody .cuePattern button:is(.missed, .unknown) {
+  border-bottom: 3px dashed var(--orange);
+}
+#workshopBody .cuePattern .selected {
+  background: #ffdb82;
+  color: #3b1524;
+}

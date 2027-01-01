@@ -374,6 +374,7 @@ export function createWorkspace(
     const index = rows.indexOf(row);
     const expected =
       kinds[row.kind] +
+      (row.kind === "replace" ? " " + JSON.stringify(row.template) : "") +
       (row.kind === "capture" ? " " + row.group : "") +
       (["match", "none"].includes(row.kind)
         ? ""
@@ -461,12 +462,25 @@ export function createWorkspace(
         },
         true,
       );
+      const replacement = field(
+        row.template ?? template.value,
+        (v) => {
+          row.template = v;
+          refresh();
+        },
+        true,
+      );
+      replacement.maxLength = 4096;
       const expect = node("div", "", "expectFields");
       const typeLabel = labeled("Expectation", kind);
       expect.append(typeLabel);
       function expectation() {
         while (typeLabel.nextElementSibling)
           typeLabel.nextElementSibling.remove();
+        if (row.kind === "replace") {
+          row.template = replacement.value;
+          expect.append(labeled("Replacement", replacement));
+        } else delete row.template;
         if (row.kind === "capture") expect.append(labeled("Group", group));
         if (!["none", "match"].includes(row.kind)) {
           const count = row.kind === "count";
@@ -989,6 +1003,9 @@ export function createWorkspace(
       flags: flags(),
       cases: rows,
     }),
+    showSuite() {
+      setMode("suite");
+    },
     append(extra: Case[]) {
       const first = rows.length;
       rows.push(...extra.slice(0, maxCases - first));
